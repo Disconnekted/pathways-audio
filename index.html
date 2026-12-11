@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Index - Pathways Audio</title>
+<title>Course A Audio Index</title>
 <meta name="claude:search" content="A quick-access finder for classroom audio and video: Pathways Listening & Speaking 1 (Third Edition) and an academy course library of reading, phonics and speaking books. Type a page number, unit or activity to filter the track list, then tap Play to open the MP3 or copy its link. Looks like a bold yellow tracklist with unit sections.">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#f6c722"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +22,12 @@ button,input{font:inherit}
 body{--hl:#f6c722}
 body[data-s=topia]{--y:#2f3440;--yi:#f6f3ec;--hl:#e9e4d8;--acc:light-dark(#3a4252,#b9c2d4)}
 body[data-s=integrated],.unit[data-s=integrated]{--y:#7B52AB;--yi:#fff;--hl:#E3D6F2;--acc:light-dark(#7B52AB,#E3D6F2)}
+/* level shades inside Integrated: E light, V standard, O deep */
+body[data-s=integrated][data-lv=E],.unit[data-s=integrated][data-lv=E]{--y:#E3D6F2;--yi:#4B2A78;--hl:#E3D6F2;--acc:light-dark(#9466C8,#E3D6F2)}
+body[data-s=integrated][data-lv=O],.unit[data-s=integrated][data-lv=O]{--y:#4B2A78;--yi:#fff;--hl:#D7C4F0;--acc:light-dark(#4B2A78,#C9B3EA)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+.d-integrated-E{background:#E3D6F2;box-shadow:0 0 0 1.5px #7B52AB}.d-integrated-V{background:#7B52AB}.d-integrated-O{background:#4B2A78}
+.d-phonics-E,.d-phonics-V,.d-phonics-O{background:#E07A2E}.d-speaking-E,.d-speaking-V,.d-speaking-O{background:#2F6DB5}
 body[data-s=phonics],.unit[data-s=phonics]{--y:#E07A2E;--yi:#5A2A05;--hl:#F7BE85;--acc:light-dark(#E07A2E,#F7BE85)}
 body[data-s=speaking],.unit[data-s=speaking]{--y:#2F6DB5;--yi:#fff;--hl:#CFE0F5;--acc:light-dark(#2F6DB5,#CFE0F5)}
 .unit[data-s=phonics] .play{color:#5A2A05}
@@ -56,7 +62,7 @@ body[data-s=topia] .top{background-image:linear-gradient(90deg,#7B52AB 0 33.3%,#
 .tabs button[aria-selected=true]{background:var(--yi);color:var(--y)}
 </style>
 <header class="top"><div class="wrap">
-<h1>Index - Pathways Audio</h1>
+<h1>Course A Audio Index</h1>
 <div style="display:flex;flex-wrap:wrap;align-items:center"><div class="tabs" role="tablist" id="tabs"><button role="tab" data-c="ng" aria-selected="true">Pathways L&amp;S 1</button><button role="tab" data-c="gd" aria-selected="false">TOPIA A Course</button></div><button id="inst" type="button">⤓ Install app</button></div>
 <p id="sub"></p>
 <div class="sbox"><input id="q" type="search" autocomplete="off" aria-label="Search tracks"><button id="clr" aria-label="Clear search">×</button></div>
@@ -196,7 +202,7 @@ const ITEMS=()=>course==='ng'?NG:(TP||[]);
 kinds.innerHTML=[['all','All'],['a','Audio'],['v','Video']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===kind}">${l}</button>`).join('');
 function setupChips(){
   if(course==='ng')chips.innerHTML=['All',...UNITS.map((_,i)=>'Unit '+(i+1))].map((l,i)=>`<button data-g="${i?i:-1}" aria-pressed="${(st.ng.g||-1)===(i?i:-1)}">${l}</button>`).join('');
-  else chips.innerHTML=[`<button data-g="-1" aria-pressed="${st.gd.g===-1}">All books</button>`,...TPB.map(b=>`<button data-g="${b.id}" aria-pressed="${st.gd.g===b.id}" title="${esc(b.full+' · '+b.subj)}">${esc((b.lv?b.lv+' ':'')+b.subj.replace(' & Vocabulary',' & Vocab'))}</button>`)].join('');
+  else chips.innerHTML=[`<button data-g="-1" aria-pressed="${st.gd.g===-1}">All books</button>`,...TPB.map(b=>`<button data-g="${b.id}" aria-pressed="${st.gd.g===b.id}" title="${esc(b.full+' · '+b.subj)}"><span class="dot d-${/phonics/i.test(b.subj)?'phonics':/speak/i.test(b.subj)?'speaking':'integrated'}-${esc((b.lv||'V')[0])}"></span>${esc((b.lv?b.lv+' ':'')+b.subj.replace(' & Vocabulary',' & Vocab'))}</button>`)].join('');
 }
 const TXT={
   ng:{sub:'Listening &amp; Speaking 1, Third Edition · 140 audio tracks · 20 videos · no sign-in needed',ph:'Page, unit or activity — e.g. 27, u4 listen, video',hint:'Try <b>p67</b> (page) · <b>u5</b> (unit) · <b>3.08</b> (track) · <b>lesson b vocab</b> · <b>video</b>',foot:"Play or tapping a track's name starts it in the player at the bottom; Watch opens a video in a full-size player. Audio and video stream from National Geographic Learning's file server."},
@@ -252,7 +258,7 @@ function render(){
   if(!hits.length){list.innerHTML='<div class="empty">Nothing matches. Try fewer words, or clear the search.</div>';return}
   let out='',cg=null,cl='';
   for(const r of hits){
-    if(r.g!==cg){if(cg!==null)out+='</div></section>';cg=r.g;cl='';out+=`<section class="unit"${r.s?` data-s="${r.s}"`:''}><h2><span class="lv">${esc(r.gh)}</span> <span>${esc(r.gs)}</span></h2><div class="card">`}
+    if(r.g!==cg){if(cg!==null)out+='</div></section>';cg=r.g;cl='';out+=`<section class="unit"${r.s?` data-s="${r.s}" data-lv="${esc((r.b.lv||'V')[0])}"`:''}><h2><span class="lv">${esc(r.gh)}</span> <span>${esc(r.gs)}</span></h2><div class="card">`}
     if(r.les!==cl){cl=r.les;out+=`<div class="les">${esc(cl)}</div>`}
     out+=row(r);
   }
@@ -263,6 +269,7 @@ function applyTheme(){
   if(course==='gd'){const b=st.gd.g>=0&&TPB[st.gd.g];s=b?(/phonics/i.test(b.subj)?'phonics':/speak/i.test(b.subj)?'speaking':'integrated'):'topia';
     $('sub').textContent=b?b.subj+' · '+(b.lv?b.lv+' · ':'')+b.name:'Integrated, phonics and speaking books · audio and videos from the academy Drive'}
   if(s)document.body.dataset.s=s;else delete document.body.dataset.s;
+  const bb=course==='gd'&&st.gd.g>=0&&TPB[st.gd.g];if(bb&&bb.lv)document.body.dataset.lv=bb.lv[0];else delete document.body.dataset.lv;
 }
 const find=k=>k.startsWith('ng:')?NG.find(r=>r.key===k):(TP||[]).find(r=>r.key===k);
 function renderRecent(){
