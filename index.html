@@ -21,13 +21,14 @@ button,input{font:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 body{--hl:#f6c722}
 body[data-s=topia]{--y:#2f3440;--yi:#f6f3ec;--hl:#e9e4d8;--acc:light-dark(#3a4252,#b9c2d4)}
-body[data-s=reading],.unit[data-s=reading]{--y:#2c50a6;--yi:#fff;--hl:#9db8ff;--acc:light-dark(#2c50a6,#93b2ff)}
-body[data-s=phonics],.unit[data-s=phonics]{--y:#ff6b57;--yi:#2b0e08;--hl:#ff9a8a;--acc:light-dark(#c2412f,#ff9a8a)}
-body[data-s=speaking],.unit[data-s=speaking]{--y:#7b4fd6;--yi:#fff;--hl:#c4adff;--acc:light-dark(#6a3fc9,#bea6ff)}
-body[data-s=reading] .top{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 30px)}
-body[data-s=phonics] .top{background-image:radial-gradient(rgba(43,14,8,.12) 2.5px,transparent 3px);background-size:24px 24px}
+body[data-s=integrated],.unit[data-s=integrated]{--y:#7B52AB;--yi:#fff;--hl:#E3D6F2;--acc:light-dark(#7B52AB,#E3D6F2)}
+body[data-s=phonics],.unit[data-s=phonics]{--y:#E07A2E;--yi:#5A2A05;--hl:#F7BE85;--acc:light-dark(#E07A2E,#F7BE85)}
+body[data-s=speaking],.unit[data-s=speaking]{--y:#2F6DB5;--yi:#fff;--hl:#CFE0F5;--acc:light-dark(#2F6DB5,#CFE0F5)}
+.unit[data-s=phonics] .play{color:#5A2A05}
+body[data-s=integrated] .top{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 30px)}
+body[data-s=phonics] .top{background-image:radial-gradient(rgba(90,42,5,.14) 2.5px,transparent 3px);background-size:24px 24px}
 body[data-s=speaking] .top{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 12px,transparent 12px 26px)}
-body[data-s=topia] .top{background-image:linear-gradient(90deg,#2c50a6 0 33.3%,#ff6b57 33.3% 66.6%,#7b4fd6 66.6%);background-size:100% 6px;background-repeat:no-repeat;background-position:bottom}
+body[data-s=topia] .top{background-image:linear-gradient(90deg,#7B52AB 0 33.3%,#E07A2E 33.3% 66.6%,#2F6DB5 66.6%);background-size:100% 6px;background-repeat:no-repeat;background-position:bottom}
 .top{transition:background-color .25s}
 /* big classroom screens: scale everything up so it reads from the back of the room */
 @media (min-width:1700px){body{zoom:1.3}}
@@ -63,7 +64,6 @@ body[data-s=topia] .top{background-image:linear-gradient(90deg,#2c50a6 0 33.3%,#
 <p id="sub"></p>
 <div class="sbox"><input id="q" type="search" autocomplete="off" aria-label="Search tracks"><button id="clr" aria-label="Clear search">×</button></div>
 <div class="hint" id="hint"></div>
-<div class="chips kinds" id="kinds"></div>
 <div class="chips" id="chips"></div>
 </div></header>
 
@@ -94,11 +94,11 @@ main{padding:18px max(5vw,16px) 60px}
 .cp{background:none;border:1px solid var(--line);color:var(--ink);padding:0 12px;font-weight:500;font-size:14px}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
 .foot{font-size:13px;color:var(--mute);margin-top:30px}
-@media(max-width:600px){.nmz{grid-template-columns:46px minmax(0,1fr)}.num{font-size:17px}.act .cp{display:none}.act .play{padding:0;width:52px;font-size:0}.act .play::before{content:'▶';font-size:18px}}
+@media(max-width:600px){.nmz{grid-template-columns:46px minmax(0,1fr)}.num{font-size:17px}.act .cp{display:none}.act .play{padding:0;width:52px;font-size:0}}
 </style>
 <main><div class="wrap">
 <section id="recent" hidden><h2>Recently played</h2><div class="rl" id="rl"></div></section>
-<p class="count" id="count"></p>
+<div class="listhead"><p class="count" id="count"></p><div class="seg" id="kinds" role="group" aria-label="Show"></div></div>
 <div id="list"></div>
 <p class="foot" id="foot"></p>
 </div></main>
@@ -169,7 +169,7 @@ NG.forEach(r=>{r.key='ng:'+r.code;r.sub='p. '+r.p;r.gh='Unit '+r.u;r.gs=UNITS[r.
 let TP=null,TPB=[],tpState='idle';
 const strip=s=>s.replace(/^\s*\w+\.\s+/,'').trim();
 function buildTopia(j){
-  const books=j.f.map(([subj,book],i)=>{const s=strip(subj),b=strip(book);const m=b.match(/(Emerging|Visionary|Outstanding) Leader (\d)([AB])/);const lv=m?m[1][0]+m[2]+m[3]:'';const name=b.split(' - ').slice(1).join(' - ')||b;return{i,subj:s,sk:subj,bk:book,full:b,lv,name}});
+  const books=j.f.map(([subj,book],i)=>{const s=strip(subj).replace(/^Integrated Reading$/i,'Integrated'),b=strip(book);const m=b.match(/(Emerging|Visionary|Outstanding) Leader (\d)([AB])/);const lv=m?m[1][0]+m[2]+m[3]:'';const name=b.split(' - ').slice(1).join(' - ')||b;return{i,subj:s,sk:subj,bk:book,full:b,lv,name}});
   const key=b=>b.subj+'|'+b.full;const uniq=[];const map={};
   for(const b of books){const k=key(b);if(!(k in map)){map[k]=uniq.length;uniq.push({...b,id:uniq.length})}}
   uniq.sort((a,b)=>(a.sk+a.bk).localeCompare(b.sk+b.bk,'en',{numeric:true}));uniq.forEach((b,i)=>{map[key(b)]=i;b.id=i});
@@ -181,7 +181,7 @@ function buildTopia(j){
       t=(lead&&restx&&!/track/i.test(restx))?restx.replace(/WGP\d\s*/,'').replace(/Unit(\d+)/i,'Unit $1'):'Track '+String(n).padStart(2,'0')}
     return{c:'gd',k:isV?'v':'a',g:b.id,b,n,t,id,url:GD(id)+'/view',les:isV?'Videos':'Audio'}});
   items.sort((x,y)=>x.g-y.g||(x.k===y.k?0:x.k==='v'?-1:1)||x.n-y.n);
-  const vc={};items.forEach(r=>{if(r.k==='v'){vc[r.g]=(vc[r.g]||0)+1;r.code='V'+vc[r.g]}else r.code=String(r.n).padStart(2,'0');r.s=/phonics/i.test(r.b.subj)?'phonics':/speak/i.test(r.b.subj)?'speaking':'reading';r.key='gd:'+r.id;r.sub=(r.b.lv?r.b.lv+' · ':'')+r.b.subj;r.gh=r.b.lv||r.b.subj;r.gs=r.b.name+' · '+r.b.subj;r.hay=(r.t+' '+r.b.full+' '+r.b.subj+' '+r.b.lv+(r.k==='v'?' video':' audio')).toLowerCase()});
+  const vc={};items.forEach(r=>{if(r.k==='v'){vc[r.g]=(vc[r.g]||0)+1;r.code='V'+vc[r.g]}else r.code=String(r.n).padStart(2,'0');r.s=/phonics/i.test(r.b.subj)?'phonics':/speak/i.test(r.b.subj)?'speaking':'integrated';r.key='gd:'+r.id;r.sub=(r.b.lv?r.b.lv+' · ':'')+r.b.subj;r.gh=r.b.lv||r.b.subj;r.gs=r.b.name+' · '+r.b.subj;r.hay=(r.t+' '+r.b.full+' '+r.b.subj+' '+r.b.lv+(r.k==='v'?' video':' audio')).toLowerCase()});
   TPB=uniq;TP=items;
 }
 function loadTopia(){
@@ -196,14 +196,14 @@ const st={ng:{g:store.get('pls1-unit',0),q:store.get('pls1-q','')},gd:{g:store.g
 let kind=store.get('pls1-kind','all');
 const ITEMS=()=>course==='ng'?NG:(TP||[]);
 
-kinds.innerHTML=[['all','Audio + video'],['a','Audio only'],['v','Video only']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===kind}">${l}</button>`).join('');
+kinds.innerHTML=[['all','All'],['a','Audio'],['v','Video']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===kind}">${l}</button>`).join('');
 function setupChips(){
   if(course==='ng')chips.innerHTML=['All',...UNITS.map((_,i)=>'Unit '+(i+1))].map((l,i)=>`<button data-g="${i?i:-1}" aria-pressed="${(st.ng.g||-1)===(i?i:-1)}">${l}</button>`).join('');
-  else chips.innerHTML=[`<button data-g="-1" aria-pressed="${st.gd.g===-1}">All books</button>`,...TPB.map(b=>`<button data-g="${b.id}" aria-pressed="${st.gd.g===b.id}" title="${esc(b.full+' · '+b.subj)}">${esc((b.lv?b.lv+' ':'')+b.subj.replace('Integrated ','').replace(' & Vocabulary',' & Vocab'))}</button>`)].join('');
+  else chips.innerHTML=[`<button data-g="-1" aria-pressed="${st.gd.g===-1}">All books</button>`,...TPB.map(b=>`<button data-g="${b.id}" aria-pressed="${st.gd.g===b.id}" title="${esc(b.full+' · '+b.subj)}">${esc((b.lv?b.lv+' ':'')+b.subj.replace(' & Vocabulary',' & Vocab'))}</button>`)].join('');
 }
 const TXT={
   ng:{sub:'Listening &amp; Speaking 1, Third Edition · 140 audio tracks · 20 videos · no sign-in needed',ph:'Page, unit or activity — e.g. 27, u4 listen, video',hint:'Try <b>p67</b> (page) · <b>u5</b> (unit) · <b>3.08</b> (track) · <b>lesson b vocab</b> · <b>video</b>',foot:"Play or tapping a track's name starts it in the player at the bottom; Watch opens a video in a full-size player. Audio and video stream from National Geographic Learning's file server."},
-  gd:{sub:'',ph:'Book, level or track — e.g. E2A reading 12, boost, video',hint:'Try <b>E1A</b> (level) · <b>read wider 3</b> (book) · <b>phonics unit 05</b> · <b>12</b> (track) · <b>video</b>',foot:INLINE?"These tracks play in Google Drive's own player: tap a track, then tap ▶ in the player at the bottom. Files stay in the academy's Google Drive.":"Inside the Claude app, Play opens the track in Google Drive in a new tab. On the GitHub address it plays right here in the bottom player."}
+  gd:{sub:'',ph:'Book, level or track — e.g. E2A integrated 12, boost, video',hint:'Try <b>E1A</b> (level) · <b>read wider 3</b> (book) · <b>phonics unit 05</b> · <b>12</b> (track) · <b>video</b>',foot:INLINE?"These tracks play in Google Drive's own player: tap a track, then tap ▶ in the player at the bottom. Files stay in the academy's Google Drive.":"Inside the Claude app, Play opens the track in Google Drive in a new tab. On the GitHub address it plays right here in the bottom player."}
 };
 function setCourse(c){
   course=c;store.set('idx-course',c);
@@ -243,7 +243,7 @@ function matchGD(r,f){
 }
 
 /* ---------- render ---------- */
-const row=r=>`<div class="row${r.k==='v'?' vr':''}"><a class="nmz" href="${esc(r.url)}" target="_blank" rel="noopener" data-key="${esc(r.key)}"><span class="num">${esc(r.code)}</span><span><span class="ti">${esc(r.t)}</span><span class="pg">${esc(r.sub)}</span></span></a><div class="act"><a class="play" href="${esc(r.url)}" target="_blank" rel="noopener" data-key="${esc(r.key)}">${r.k==='v'?'▶ Watch':'▶ Play'}</a><button class="cp" data-key="${esc(r.key)}">Copy link</button></div></div>`;
+const row=r=>`<div class="row${r.k==='v'?' vr':''}"><a class="nmz" href="${esc(r.url)}" target="_blank" rel="noopener" data-key="${esc(r.key)}"><span class="num">${esc(r.code)}</span><span><span class="ti">${esc(r.t)}</span>${r.c==='ng'?`<span class="pg">${esc(r.sub)}</span>`:''}</span></a><div class="act"><a class="play" href="${esc(r.url)}" target="_blank" rel="noopener" data-key="${esc(r.key)}">${r.k==='v'?'Watch':'Play'}</a><button class="cp" data-key="${esc(r.key)}" aria-label="Copy link" title="Copy link">Copy link</button></div></div>`;
 function render(){
   applyTheme();
   clr.style.display=q.value?'block':'none';st[course].q=q.value;store.set(course==='ng'?'pls1-q':'tp-q',q.value);
@@ -255,16 +255,16 @@ function render(){
   if(!hits.length){list.innerHTML='<div class="empty">Nothing matches. Try fewer words, or clear the search.</div>';return}
   let out='',cg=null,cl='';
   for(const r of hits){
-    if(r.g!==cg){if(cg!==null)out+='</section>';cg=r.g;cl='';out+=`<section class="unit"${r.s?` data-s="${r.s}"`:''}><h2><span class="lv">${esc(r.gh)}</span> <span>${esc(r.gs)}</span></h2>`}
+    if(r.g!==cg){if(cg!==null)out+='</div></section>';cg=r.g;cl='';out+=`<section class="unit"${r.s?` data-s="${r.s}"`:''}><h2><span class="lv">${esc(r.gh)}</span> <span>${esc(r.gs)}</span></h2><div class="card">`}
     if(r.les!==cl){cl=r.les;out+=`<div class="les">${esc(cl)}</div>`}
     out+=row(r);
   }
-  list.innerHTML=out+'</section>';mark();
+  list.innerHTML=out+'</div></section>';mark();
 }
 function applyTheme(){
   let s='';
-  if(course==='gd'){const b=st.gd.g>=0&&TPB[st.gd.g];s=b?(/phonics/i.test(b.subj)?'phonics':/speak/i.test(b.subj)?'speaking':'reading'):'topia';
-    $('sub').textContent=b?b.subj+' · '+(b.lv?b.lv+' · ':'')+b.name:'Reading, phonics and speaking books · audio and videos from the academy Drive'}
+  if(course==='gd'){const b=st.gd.g>=0&&TPB[st.gd.g];s=b?(/phonics/i.test(b.subj)?'phonics':/speak/i.test(b.subj)?'speaking':'integrated'):'topia';
+    $('sub').textContent=b?b.subj+' · '+(b.lv?b.lv+' · ':'')+b.name:'Integrated, phonics and speaking books · audio and videos from the academy Drive'}
   if(s)document.body.dataset.s=s;else delete document.body.dataset.s;
 }
 const find=k=>k.startsWith('ng:')?NG.find(r=>r.key===k):(TP||[]).find(r=>r.key===k);
@@ -342,4 +342,61 @@ const tc=document.querySelector('meta[name=theme-color]');new MutationObserver((
 if(store.get('idx-recent',[]).some(k=>k.startsWith('gd:')))loadTopia();
 }
 </script>
+<style>
+/* ---- refreshed look ---- */
+body{font-feature-settings:"ss01","cv11";-webkit-font-smoothing:antialiased}
+.top{padding:clamp(22px,3.2vw,40px) max(5vw,16px) 22px}
+.top h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.02em}
+.top p{margin:4px 0 14px;font-size:14px;opacity:.85}
+.tabs{border:0;border-radius:999px;padding:4px;gap:4px;background:color-mix(in srgb,var(--yi) 14%,transparent);margin:16px 0 12px}
+.tabs button{border-radius:999px;min-height:44px;padding:0 20px}
+.tabs button+button{border-left:0}
+.tabs button[aria-selected=true]{box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#inst{border-radius:999px;border:0;min-height:44px}
+#q{height:54px;border:0;border-radius:16px;font-size:17px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.10)}
+#q:focus{outline:3px solid color-mix(in srgb,var(--yi) 60%,transparent);outline-offset:2px}
+.hint{font-size:12.5px;margin-top:10px;opacity:.75}
+.chips{gap:6px;margin-top:14px}
+.chips button{min-height:40px;padding:0 14px;border-width:0;background:color-mix(in srgb,var(--yi) 12%,transparent);font-size:13.5px;transition:background .15s,color .15s}
+.chips button:hover{background:color-mix(in srgb,var(--yi) 22%,transparent)}
+.chips button[aria-pressed=true]{background:var(--yi);color:var(--y)}
+main{padding:22px max(5vw,16px) 80px}
+.listhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.count{margin:0;font-size:14px}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--line);gap:2px}
+.seg button{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-weight:600;font-size:13.5px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#recent{margin-bottom:22px}
+.rl a{border-radius:999px;padding:8px 14px;border-color:transparent;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.unit{margin-bottom:30px}
+.unit h2{font-size:20px;letter-spacing:-.01em;margin:0 0 10px 4px}
+.unit h2 span:not(.lv){font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.04)}
+.les{margin:0;padding:10px 16px 6px;font-size:12.5px;background:color-mix(in srgb,var(--acc) 6%,var(--card));border-top:1px solid var(--line)}
+.card>.les:first-child{border-top:0}
+.row{border:0;border-radius:0;border-top:1px solid var(--line);padding:8px 10px 8px 12px;margin:0;background:transparent;transition:background .12s}
+.les+.row{border-top:0}
+.row:hover{background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.row.on{border-color:var(--line);box-shadow:inset 4px 0 0 var(--y);background:color-mix(in srgb,var(--y) 10%,transparent)}
+.nmz{grid-template-columns:58px minmax(0,1fr);gap:12px}
+.num{font-size:15px;text-align:center;padding:7px 0;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.unit:not([data-s]) .num{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.vr .num{color:var(--acc)}
+.ti{font-weight:600;font-size:15.5px}
+.pg{font-size:12.5px}
+.play{min-height:44px;padding:0 18px 0 14px;border-radius:999px;font-size:14px;gap:6px}
+.play::before{content:'';width:0;height:0;border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.cp{min-height:44px;border:0;border-radius:999px;color:var(--mute);font-size:13px;padding:0 12px}
+.cp:hover{background:var(--line);color:var(--ink)}
+.empty{border:1px dashed var(--line);border-radius:18px}
+.foot{font-size:12.5px;line-height:1.6}
+.bar{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));border-radius:20px;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.bar button{border-radius:14px}
+.ppb{border-radius:999px!important}
+#gf{border-radius:12px}
+.vm{backdrop-filter:blur(6px)}
+#vv,#vf{border-radius:14px}
+#vx{border-radius:999px}
+@media(max-width:600px){.nmz{grid-template-columns:48px minmax(0,1fr)}.num{font-size:14px}.act .cp{display:none}.act .play{width:48px;padding:0;font-size:0;justify-content:center}.act .play::before{margin-left:3px}.seg button{padding:0 12px}}
+</style>
 </body></html>
