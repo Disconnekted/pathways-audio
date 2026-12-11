@@ -204,7 +204,7 @@ function setupChips(){
 const subjKey=b=>/phonics/i.test(b.subj)?'phonics':/speak/i.test(b.subj)?'speaking':'integrated';
 const TXT={
   ng:{sub:'Listening &amp; Speaking 1, Third Edition · 140 audio tracks · 20 videos · no sign-in needed',ph:'Page, unit or activity — e.g. 27, u4 listen, video',hint:'Try <b>p67</b> (page) · <b>u5</b> (unit) · <b>3.08</b> (track) · <b>lesson b vocab</b> · <b>video</b>',foot:"Play or tapping a track's name starts it in the player at the bottom; Watch opens a video in a full-size player. Audio and video stream from National Geographic Learning's file server."},
-  gd:{sub:'',ph:'Level or track — e.g. E2A 12, V1A, video',hint:'Try <b>E2A</b> (level) · <b>12</b> (track) · <b>E2A 12</b> · <b>video</b>',foot:INLINE?"These tracks play in Google Drive's own player: tap a track, then tap ▶ in the player at the bottom. Files stay in the academy's Google Drive.":"Inside the Claude app, Play opens the track in Google Drive in a new tab. On the GitHub address it plays right here in the bottom player."}
+  gd:{sub:'',ph:'Level or track — e.g. E2A 12, V1A, video',hint:'Try <b>E2A</b> (level) · <b>12</b> (track) · <b>E2A 12</b> · <b>video</b>',foot:INLINE?"Tap a track to play it in the player at the bottom. The first play of a track can take a few seconds while it comes from the academy's Google Drive.":"Inside the Claude app, Play opens the track in Google Drive in a new tab. On the GitHub address it plays right here in the bottom player."}
 };
 function setTab(x){
   if(x!==tab&&course==='gd')st.gd.g=-1;
@@ -286,10 +286,33 @@ const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(
 let nowK=null;
 function mark(){document.querySelectorAll('.row').forEach(r=>r.classList.toggle('on',!!nowK&&r.querySelector('[data-key]')?.dataset.key===nowK))}
 function label(r){return `<b>${esc(r.c==='gd'?(r.b.lv?r.b.lv+' ':'')+r.code:r.code)}</b>${esc(r.t)}${r.c==='ng'?' · p. '+esc(r.p):' · '+esc(r.b.name)}`}
+/* TOPIA audio comes through the academy helper so it can use this player */
+const HELPER='https://script.google.com/macros/s/AKfycbxnTii24Qh1u8vPxVCH-nbO-WIJKPufhcRh5M4zh86_UEZcxo9ZPbvhI0zzkmGBgBy2nA/exec';
+const blobs=new Map(),pending=new Map();
+function silentUrl(){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+const SILENT=silentUrl();
+function getBlob(id){
+  if(blobs.has(id))return Promise.resolve(blobs.get(id));
+  if(pending.has(id))return pending.get(id);
+  const p=fetch(HELPER+'?id='+encodeURIComponent(id)).then(r=>r.json()).then(j=>{
+    if(!j.ok)throw new Error(j.error||'helper');
+    const s=atob(j.data),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
+    const u=URL.createObjectURL(new Blob([a],{type:j.mime||'audio/mpeg'}));
+    blobs.set(id,u);if(blobs.size>40){const k=blobs.keys().next().value;URL.revokeObjectURL(blobs.get(k));blobs.delete(k)}
+    return u}).finally(()=>pending.delete(id));
+  pending.set(id,p);return p;
+}
+function prefetchNext(r){const L=TP||[];const i=L.indexOf(r);const n=L[i+1];if(n&&n.g===r.g&&n.k==='a')getBlob(n.id).catch(()=>{})}
+function useGooglePlayer(r){au.pause();bar.classList.add('gd');document.body.classList.add('gdp');gf.src=GD(r.id)+'/preview'}
 function playAudio(r){
   nowK=r.key;bar.hidden=false;document.body.classList.add('playing');nm.innerHTML=label(r);
-  if(r.c==='gd'){au.pause();bar.classList.add('gd');document.body.classList.add('gdp');gf.src=GD(r.id)+'/preview'}
-  else{bar.classList.remove('gd');document.body.classList.remove('gdp');gf.removeAttribute('src');au.src=r.url;au.playbackRate=rates[ri];au.play().catch(()=>{})}
+  bar.classList.remove('gd');document.body.classList.remove('gdp');gf.removeAttribute('src');
+  if(r.c==='gd'){
+    const key=r.key;
+    if(!blobs.has(r.id)){au.src=SILENT;au.play().catch(()=>{});nm.innerHTML=label(r)+' · <i>loading…</i>';cur.textContent='0:00';dur.textContent='…';seek.value=0}
+    getBlob(r.id).then(u=>{if(nowK!==key)return;nm.innerHTML=label(r);au.src=u;au.playbackRate=rates[ri];au.play().catch(()=>{});prefetchNext(r)})
+      .catch(()=>{if(nowK===key){nm.innerHTML=label(r);useGooglePlayer(r)}});
+  }else{au.src=r.url;au.playbackRate=rates[ri];au.play().catch(()=>{})}
   mark();remember(r.key);
 }
 const rates=[1,0.75,0.9,1.1,1.25];let ri=0;
@@ -303,7 +326,7 @@ au.addEventListener('pause',()=>pps.forEach(b=>{b.textContent='▶';b.setAttribu
 au.addEventListener('loadedmetadata',()=>{dur.textContent=fmt(au.duration)});
 au.addEventListener('timeupdate',()=>{cur.textContent=fmt(au.currentTime);if(au.duration)seek.value=au.currentTime/au.duration*100});
 seek.addEventListener('input',()=>{if(au.duration)au.currentTime=seek.value/100*au.duration});
-au.addEventListener('error',()=>{if(!au.getAttribute('src')||bar.classList.contains('gd'))return;const r=find(nowK);if(r)nm.innerHTML=`<b>${esc(r.code)}</b>Couldn't play here. <a href="${esc(r.url)}" target="_blank" rel="noopener">Open the track</a>`});
+au.addEventListener('error',()=>{if(!au.getAttribute('src')||au.src===SILENT||bar.classList.contains('gd'))return;const r=find(nowK);if(r)nm.innerHTML=`<b>${esc(r.code)}</b>Couldn't play here. <a href="${esc(r.url)}" target="_blank" rel="noopener">Open the track</a>`});
 
 /* ---------- video player ---------- */
 const vm=$('vm'),vv=$('vv'),vf=$('vf');
