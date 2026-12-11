@@ -18,6 +18,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 h1,h2,h3,.num{font-family:Archivo,Inter,sans-serif}
 button,input{font:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body{--hl:#f6c722}
+body[data-s=topia]{--y:#2f3440;--yi:#f6f3ec;--hl:#e9e4d8;--acc:light-dark(#3a4252,#b9c2d4)}
+body[data-s=reading],.unit[data-s=reading]{--y:#2c50a6;--yi:#fff;--hl:#9db8ff;--acc:light-dark(#2c50a6,#93b2ff)}
+body[data-s=phonics],.unit[data-s=phonics]{--y:#ff6b57;--yi:#2b0e08;--hl:#ff9a8a;--acc:light-dark(#c2412f,#ff9a8a)}
+body[data-s=speaking],.unit[data-s=speaking]{--y:#7b4fd6;--yi:#fff;--hl:#c4adff;--acc:light-dark(#6a3fc9,#bea6ff)}
+body[data-s=reading] .top{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 30px)}
+body[data-s=phonics] .top{background-image:radial-gradient(rgba(43,14,8,.12) 2.5px,transparent 3px);background-size:24px 24px}
+body[data-s=speaking] .top{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 12px,transparent 12px 26px)}
+body[data-s=topia] .top{background-image:linear-gradient(90deg,#2c50a6 0 33.3%,#ff6b57 33.3% 66.6%,#7b4fd6 66.6%);background-size:100% 6px;background-repeat:no-repeat;background-position:bottom}
+.top{transition:background-color .25s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
@@ -61,6 +71,9 @@ main{padding:18px max(5vw,16px) 60px}
 .unit{margin-bottom:26px}
 .unit h2{font-size:22px;color:var(--ink);font-weight:800;margin-bottom:4px}
 .unit h2 span{color:var(--mute);font-weight:500;font-size:16px}
+.unit h2 .lv{color:var(--acc);font-size:inherit;font-weight:800}.unit:not([data-s]) h2 .lv{color:var(--ink)}
+.unit[data-s] .num{color:var(--acc)}
+.unit[data-s] .les{color:var(--acc)}
 .les{font-size:13px;font-weight:600;color:var(--acc);margin:12px 0 4px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 10px}
 .nmz{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;color:inherit;text-decoration:none;min-height:48px;border-radius:8px;padding:2px 4px;cursor:pointer}
@@ -84,17 +97,17 @@ main{padding:18px max(5vw,16px) 60px}
 </div></main>
 
 <style>
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--yi);color:#fff;padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:10px;align-items:center;z-index:5;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#1a1a12;color:#fff;padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:10px;align-items:center;z-index:5;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
 .bar[hidden]{display:none}
 .bar button{min-width:48px;min-height:48px;border-radius:12px;border:0;font-weight:700;cursor:pointer}
-.ppb{background:var(--y);color:var(--yi);font-size:20px;min-width:56px!important;min-height:56px!important}
+.ppb{background:var(--hl);color:#1a1a12;font-size:20px;min-width:56px!important;min-height:56px!important}
 #bk,#sp{background:#2c2f2a;color:#fff;font-size:14px}
 .bi{display:grid;gap:2px}
 .bi .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bi .nm b{font-family:Archivo,sans-serif;color:var(--y);margin-right:6px}
+.bi .nm b{font-family:Archivo,sans-serif;color:var(--hl);margin-right:6px}
 .sk{display:flex;align-items:center;gap:8px;font-size:12px;font-variant-numeric:tabular-nums;color:#cfd3cc}
 #seek{flex:1;accent-color:var(--y);height:28px}
-.bar a{color:var(--y)}
+.bar a{color:var(--hl)}
 body.playing main{padding-bottom:120px}body.playing.gdp main{padding-bottom:190px}
 .row.on{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}
 .bar.gd{grid-template-columns:minmax(0,1fr) auto}.bar.gd .ppb,.bar.gd #bk,.bar.gd #sp,.bar.gd .sk{display:none}
@@ -108,12 +121,12 @@ body.playing main{padding-bottom:120px}body.playing.gdp main{padding-bottom:190p
 .vm[hidden]{display:none}
 .vbox{width:min(1200px,100%);display:grid;gap:10px}
 .vh{display:flex;align-items:center;gap:12px;color:#fff}
-.vh b{font-family:Archivo,sans-serif;color:var(--y);font-size:20px}
+.vh b{font-family:Archivo,sans-serif;color:var(--hl);font-size:20px}
 .vh span{flex:1;font-weight:600}
-#vx{min-width:52px;min-height:52px;border-radius:12px;border:0;background:var(--y);color:var(--yi);font-size:26px;font-weight:700;cursor:pointer}
+#vx{min-width:52px;min-height:52px;border-radius:12px;border:0;background:var(--hl);color:#1a1a12;font-size:26px;font-weight:700;cursor:pointer}
 #vf{width:100%;aspect-ratio:16/9;max-height:calc(100vh - 120px);border:0;border-radius:10px;background:#000}
 #vv{width:100%;max-height:calc(100vh - 120px);background:#000;border-radius:10px}
-#verr{color:#fff;font-size:14px}#verr a{color:var(--y)}
+#verr{color:#fff;font-size:14px}#verr a{color:var(--hl)}
 </style>
 <div class="vm" id="vm" hidden role="dialog" aria-modal="true" aria-label="Video player">
 <div class="vbox"><div class="vh"><b id="vc"></b><span id="vt"></span><button id="vx" aria-label="Close video">×</button></div>
@@ -161,7 +174,7 @@ function buildTopia(j){
       t=(lead&&restx&&!/track/i.test(restx))?restx.replace(/WGP\d\s*/,'').replace(/Unit(\d+)/i,'Unit $1'):'Track '+String(n).padStart(2,'0')}
     return{c:'gd',k:isV?'v':'a',g:b.id,b,n,t,id,url:GD(id)+'/view',les:isV?'Videos':'Audio'}});
   items.sort((x,y)=>x.g-y.g||(x.k===y.k?0:x.k==='v'?-1:1)||x.n-y.n);
-  const vc={};items.forEach(r=>{if(r.k==='v'){vc[r.g]=(vc[r.g]||0)+1;r.code='V'+vc[r.g]}else r.code=String(r.n).padStart(2,'0');r.key='gd:'+r.id;r.sub=(r.b.lv?r.b.lv+' · ':'')+r.b.subj;r.gh=r.b.lv||r.b.subj;r.gs=r.b.name+' · '+r.b.subj;r.hay=(r.t+' '+r.b.full+' '+r.b.subj+' '+r.b.lv+(r.k==='v'?' video':' audio')).toLowerCase()});
+  const vc={};items.forEach(r=>{if(r.k==='v'){vc[r.g]=(vc[r.g]||0)+1;r.code='V'+vc[r.g]}else r.code=String(r.n).padStart(2,'0');r.s=/phonics/i.test(r.b.subj)?'phonics':/speak/i.test(r.b.subj)?'speaking':'reading';r.key='gd:'+r.id;r.sub=(r.b.lv?r.b.lv+' · ':'')+r.b.subj;r.gh=r.b.lv||r.b.subj;r.gs=r.b.name+' · '+r.b.subj;r.hay=(r.t+' '+r.b.full+' '+r.b.subj+' '+r.b.lv+(r.k==='v'?' video':' audio')).toLowerCase()});
   TPB=uniq;TP=items;
 }
 function loadTopia(){
@@ -183,7 +196,7 @@ function setupChips(){
 }
 const TXT={
   ng:{sub:'Listening &amp; Speaking 1, Third Edition · 140 audio tracks · 20 videos · no sign-in needed',ph:'Page, unit or activity — e.g. 27, u4 listen, video',hint:'Try <b>p67</b> (page) · <b>u5</b> (unit) · <b>3.08</b> (track) · <b>lesson b vocab</b> · <b>video</b>',foot:"Play or tapping a track's name starts it in the player at the bottom; Watch opens a video in a full-size player. Audio and video stream from National Geographic Learning's file server."},
-  gd:{sub:'Reading, phonics and speaking books · audio and videos from the academy Drive',ph:'Book, level or track — e.g. E2A reading 12, boost, video',hint:'Try <b>E1A</b> (level) · <b>read wider 3</b> (book) · <b>phonics unit 05</b> · <b>12</b> (track) · <b>video</b>',foot:"These tracks play in Google Drive's own player: tap a track, then tap ▶ in the player at the bottom. Files stay in the academy's Google Drive, so changes there show up here."}
+  gd:{sub:'',ph:'Book, level or track — e.g. E2A reading 12, boost, video',hint:'Try <b>E1A</b> (level) · <b>read wider 3</b> (book) · <b>phonics unit 05</b> · <b>12</b> (track) · <b>video</b>',foot:INLINE?"These tracks play in Google Drive's own player: tap a track, then tap ▶ in the player at the bottom. Files stay in the academy's Google Drive.":"Inside the Claude app, Play opens the track in Google Drive in a new tab. On the GitHub address it plays right here in the bottom player."}
 };
 function setCourse(c){
   course=c;store.set('idx-course',c);
@@ -225,8 +238,9 @@ function matchGD(r,f){
 /* ---------- render ---------- */
 const row=r=>`<div class="row${r.k==='v'?' vr':''}"><a class="nmz" href="${esc(r.url)}" target="_blank" rel="noopener" data-key="${esc(r.key)}"><span class="num">${esc(r.code)}</span><span><span class="ti">${esc(r.t)}</span><span class="pg">${esc(r.sub)}</span></span></a><div class="act"><a class="play" href="${esc(r.url)}" target="_blank" rel="noopener" data-key="${esc(r.key)}">${r.k==='v'?'▶ Watch':'▶ Play'}</a><button class="cp" data-key="${esc(r.key)}">Copy link</button></div></div>`;
 function render(){
+  applyTheme();
   clr.style.display=q.value?'block':'none';st[course].q=q.value;store.set(course==='ng'?'pls1-q':'tp-q',q.value);
-  if(course==='gd'&&tpState!=='ready'){count.textContent='';list.innerHTML=`<div class="empty">${tpState==='fail'?'The TOPIA list could not load here. Open the index from its GitHub address to use it.':'Loading the TOPIA list…'}</div>`;return}
+  if(course==='gd'&&tpState!=='ready'){count.textContent='';list.innerHTML=`<div class="empty">${tpState==='fail'?'The TOPIA list could not load. Check your connection and reload the page.':'Loading the TOPIA list…'}</div>`;return}
   const all=ITEMS();const f=course==='ng'?parseNG(q.value):parseGD(q.value);
   const hits=all.filter(r=>(kind==='all'||r.k===kind)&&(course==='ng'?matchNG(r,f):matchGD(r,f)));
   const na=hits.filter(r=>r.k==='a').length,nv=hits.length-na;
@@ -234,11 +248,17 @@ function render(){
   if(!hits.length){list.innerHTML='<div class="empty">Nothing matches. Try fewer words, or clear the search.</div>';return}
   let out='',cg=null,cl='';
   for(const r of hits){
-    if(r.g!==cg){if(cg!==null)out+='</section>';cg=r.g;cl='';out+=`<section class="unit"><h2>${esc(r.gh)} <span>${esc(r.gs)}</span></h2>`}
+    if(r.g!==cg){if(cg!==null)out+='</section>';cg=r.g;cl='';out+=`<section class="unit"${r.s?` data-s="${r.s}"`:''}><h2><span class="lv">${esc(r.gh)}</span> <span>${esc(r.gs)}</span></h2>`}
     if(r.les!==cl){cl=r.les;out+=`<div class="les">${esc(cl)}</div>`}
     out+=row(r);
   }
   list.innerHTML=out+'</section>';mark();
+}
+function applyTheme(){
+  let s='';
+  if(course==='gd'){const b=st.gd.g>=0&&TPB[st.gd.g];s=b?(/phonics/i.test(b.subj)?'phonics':/speak/i.test(b.subj)?'speaking':'reading'):'topia';
+    $('sub').textContent=b?b.subj+' · '+(b.lv?b.lv+' · ':'')+b.name:'Reading, phonics and speaking books · audio and videos from the academy Drive'}
+  if(s)document.body.dataset.s=s;else delete document.body.dataset.s;
 }
 const find=k=>k.startsWith('ng:')?NG.find(r=>r.key===k):(TP||[]).find(r=>r.key===k);
 function renderRecent(){
@@ -299,7 +319,7 @@ chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[data-key]');
   if(a){const r=find(a.dataset.key);if(!r)return;
-    if(INLINE||r.c==='gd'){e.preventDefault();r.k==='v'?openVideo(r):playAudio(r)}else setTimeout(()=>remember(r.key),0);return}
+    if(INLINE){e.preventDefault();r.k==='v'?openVideo(r):playAudio(r)}else setTimeout(()=>remember(r.key),0);return}
   const b=e.target.closest('button.cp');if(!b)return;const r=find(b.dataset.key);if(!r)return;
   navigator.clipboard.writeText(r.url).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',1400)},()=>{b.textContent='Copy failed'});
 });
