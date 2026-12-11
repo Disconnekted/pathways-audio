@@ -294,7 +294,8 @@ const SILENT=silentUrl();
 function getBlob(id){
   if(blobs.has(id))return Promise.resolve(blobs.get(id));
   if(pending.has(id))return pending.get(id);
-  const p=fetch(HELPER+'?id='+encodeURIComponent(id)).then(r=>r.json()).then(j=>{
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
+  const p=fetch(HELPER+'?id='+encodeURIComponent(id),{signal:ctl.signal}).then(r=>{clearTimeout(tm);return r.json()}).then(j=>{
     if(!j.ok)throw new Error(j.error||'helper');
     const s=atob(j.data),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
     const u=URL.createObjectURL(new Blob([a],{type:j.mime||'audio/mpeg'}));
