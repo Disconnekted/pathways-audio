@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Index - Pathways Audio</title>
-<meta name="claude:search" content="A quick-access finder for the 140 student audio tracks and 20 videos of Pathways Listening & Speaking 1, Third Edition. Type a page number, unit or activity to filter the track list, then tap Play to open the MP3 or copy its link. Looks like a bold yellow tracklist with unit sections.">
+<meta name="claude:search" content="A quick-access finder for classroom audio and video: Pathways Listening & Speaking 1 (Third Edition) and an academy course library of reading, phonics and speaking books. Type a page number, unit or activity to filter the track list, then tap Play to open the MP3 or copy its link. Looks like a bold yellow tracklist with unit sections.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -35,12 +35,17 @@ button,input{font:inherit}
 .chips button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--yi);background:transparent;color:var(--yi);font-weight:600;cursor:pointer;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--yi);color:var(--y)}
 .kinds{margin-top:12px}.kinds+.chips{margin-top:8px}
+.tabs{display:flex;gap:0;margin:14px 0 14px;border:2px solid var(--yi);border-radius:14px;overflow:hidden;width:fit-content;max-width:100%}
+.tabs button{min-height:48px;padding:0 18px;border:0;background:transparent;color:var(--yi);font-weight:700;font-size:15px;cursor:pointer}
+.tabs button+button{border-left:2px solid var(--yi)}
+.tabs button[aria-selected=true]{background:var(--yi);color:var(--y)}
 </style>
 <header class="top"><div class="wrap">
 <h1>Index - Pathways Audio</h1>
-<p>Listening &amp; Speaking 1, Third Edition · 140 audio tracks · 20 videos · no sign-in needed</p>
-<div class="sbox"><input id="q" type="search" placeholder="Page, unit or activity — e.g. 27, u4 listen, video" autocomplete="off" aria-label="Search tracks"><button id="clr" aria-label="Clear search">×</button></div>
-<div class="hint">Try <b>p67</b> (page) · <b>u5</b> (unit) · <b>3.08</b> (track) · <b>lesson b vocab</b> · <b>video</b></div>
+<div class="tabs" role="tablist" id="tabs"><button role="tab" data-c="ng" aria-selected="true">Pathways L&amp;S 1</button><button role="tab" data-c="gd" aria-selected="false">TOPIA A Course</button></div>
+<p id="sub"></p>
+<div class="sbox"><input id="q" type="search" autocomplete="off" aria-label="Search tracks"><button id="clr" aria-label="Clear search">×</button></div>
+<div class="hint" id="hint"></div>
 <div class="chips kinds" id="kinds"></div>
 <div class="chips" id="chips"></div>
 </div></header>
@@ -75,7 +80,7 @@ main{padding:18px max(5vw,16px) 60px}
 <section id="recent" hidden><h2>Recently played</h2><div class="rl" id="rl"></div></section>
 <p class="count" id="count"></p>
 <div id="list"></div>
-<p class="foot">Play or tapping a track's name starts the track, and Watch opens a video in a full-size player (close it with × or Esc); pause and resume with the buttons at either end of the player in the player at the bottom of the screen; audio streams from National Geographic Learning's file server. Inside the Claude app, where the page can't play outside audio, Play opens the track in a new tab instead. Copy link is handy for pasting into a class page or chat. If a track stops loading, the publisher has updated its file; ask Claude to refresh the list.</p>
+<p class="foot" id="foot"></p>
 </div></main>
 
 <style>
@@ -90,8 +95,11 @@ main{padding:18px max(5vw,16px) 60px}
 .sk{display:flex;align-items:center;gap:8px;font-size:12px;font-variant-numeric:tabular-nums;color:#cfd3cc}
 #seek{flex:1;accent-color:var(--y);height:28px}
 .bar a{color:var(--y)}
-body.playing main{padding-bottom:120px}
+body.playing main{padding-bottom:120px}body.playing.gdp main{padding-bottom:190px}
 .row.on{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}
+.bar.gd{grid-template-columns:minmax(0,1fr) auto}.bar.gd .ppb,.bar.gd #bk,.bar.gd #sp,.bar.gd .sk{display:none}
+#gf{display:none;width:100%;height:96px;border:0;border-radius:10px;background:#fff;margin-top:6px}.bar.gd #gf{display:block}
+#bx{background:#2c2f2a;color:#fff;font-size:22px;display:none}.bar.gd #bx{display:block}
 @media(max-width:600px){.bar{grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px}#bk{display:none}}
 </style>
 <style>
@@ -103,128 +111,201 @@ body.playing main{padding-bottom:120px}
 .vh b{font-family:Archivo,sans-serif;color:var(--y);font-size:20px}
 .vh span{flex:1;font-weight:600}
 #vx{min-width:52px;min-height:52px;border-radius:12px;border:0;background:var(--y);color:var(--yi);font-size:26px;font-weight:700;cursor:pointer}
+#vf{width:100%;aspect-ratio:16/9;max-height:calc(100vh - 120px);border:0;border-radius:10px;background:#000}
 #vv{width:100%;max-height:calc(100vh - 120px);background:#000;border-radius:10px}
 #verr{color:#fff;font-size:14px}#verr a{color:var(--y)}
 </style>
 <div class="vm" id="vm" hidden role="dialog" aria-modal="true" aria-label="Video player">
 <div class="vbox"><div class="vh"><b id="vc"></b><span id="vt"></span><button id="vx" aria-label="Close video">×</button></div>
 <video id="vv" controls playsinline preload="metadata"></video>
+<iframe id="vf" hidden allow="autoplay; fullscreen" allowfullscreen title="Video player"></iframe>
 <div id="verr" hidden>This video couldn't play here. <a id="vo" href="#" target="_blank" rel="noopener">Open it in a new tab</a></div></div>
 </div>
 
 <div class="bar" id="bar" hidden>
 <button id="pp" class="ppb" aria-label="Pause">❚❚</button><button id="bk" aria-label="Back 5 seconds">−5s</button>
-<div class="bi"><div class="nm" id="nm"></div><div class="sk"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek"><span id="dur">0:00</span></div></div>
-<button id="sp" aria-label="Playback speed">1×</button><button id="pp2" class="ppb" aria-label="Pause">❚❚</button>
+<div class="bi"><div class="nm" id="nm"></div><div class="sk"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek"><span id="dur">0:00</span></div><iframe id="gf" allow="autoplay" title="Track player"></iframe></div>
+<button id="sp" aria-label="Playback speed">1×</button><button id="pp2" class="ppb" aria-label="Pause">❚❚</button><button id="bx" aria-label="Close player">×</button>
 <audio id="au" preload="none" playsinline></audio>
 </div>
 
 <script>
 {
 const BASE='https://cdn.learn.eltngl.com/system/uploads/content/file/';
+const GD=id=>'https://drive.google.com/file/d/'+id;
 const UNITS=["Exploring Work","Good Times, Good Feelings","The Marketing Machine","Wild Weather","Food on the Move","Housing for the Future","The Human Body","Learn to Love Art","Our Relationship with Nature","How We Communicate"];
-const AUD=[[1,1,"Lesson A Vocab A","4","16df136c-825f-49c1-a44b-3e2790a511e0/pathls3e_l1_u1_01_A_p4.mp3"],[1,2,"Lesson A Vocab B","4","87e6b8a5-c402-495f-a465-02121f16badf/pathls3e_l1_u1_02_B_p4.mp3"],[1,3,"Lesson A Vocab D","5","efcb7f1e-3d72-4db0-9cde-6dd9461b9d8a/pathls3e_l1_u1_03_D_p5.mp3"],[1,4,"Lesson A Listen B & D","6–7","36bce749-5bd8-4b08-9284-205351e4e716/pathls3e_l1_u1_04_B_D_p6_7.mp3"],[1,5,"Lesson A Listen F","7","f861ac86-8d33-4f69-bf4d-2415224f8033/pathls3e_l1_u1_05_F_p7.mp3"],[1,6,"Lesson A Pronunciation","9","d80594ae-fca6-48c0-827d-ab3d70b7a3c4/pathls3e_l1_u1_06_pronunciation_p9.mp3"],[1,7,"Lesson A Speak D","9","c6931403-c5f3-4b7d-8c4d-63a34209055c/pathls3e_l1_u1_07_D_p9.mp3"],[1,8,"Lesson B Vocab A","12","36c3d38a-3a89-4d64-96ff-6840b0a6b0d5/pathls3e_l1_u1_08_A_p12.mp3"],[1,9,"Lesson B Vocab B","12","bc76ff58-c589-4171-bda7-54b68955d98c/pathls3e_l1_u1_09_B_p12.mp3"],[1,10,"Lesson B Vocab D","13","c1ec255d-2ccb-4a39-8093-e0c43bde94fa/pathls3e_l1_u1_10_D_p13.mp3"],[1,11,"Lesson B Listen B & D","14–15","c005e115-6195-4517-b2c9-101bbe6ff837/pathls3e_l1_u1_11_B_D_p14_15.mp3"],[1,12,"Lesson B Listen F","15","a7d17064-19b7-4aee-9ad8-b90b8e73e530/pathls3e_l1_u1_12_F_p15.mp3"],[1,13,"Lesson B Speak A","16","d7966d7a-d9c0-4b51-9b73-ca3e2ebfbe7c/pathls3e_l1_u1_13_A_p16.mp3"],[1,14,"Final Tasks Option 2 A & B","20","c1b60c26-355c-42ec-9e87-d256d2f5457a/pathls3e_l1_u1_14_A_B_p20.mp3"],[2,1,"Lesson A Vocab A","24","e2ab1ded-f78b-4609-ace7-df445862e997/pathls3e_l1_u2_01_A_p24.mp3"],[2,2,"Lesson A Vocab B","24","6f341af9-0a2b-4331-981a-00f2a3069bf1/pathls3e_l1_u2_02_B_p24.mp3"],[2,3,"Lesson A Listen B","26","2343f919-eb8e-40a5-8bbc-187f2f1248a8/pathls3e_l1_u2_03_B_p26.mp3"],[2,4,"Lesson A Listen D","27","d2845375-9a9e-4abb-9d5e-b51f8534dc5d/pathls3e_l1_u2_04_D_p27.mp3"],[2,5,"Lesson A Listen E","27","e8ee9393-8c10-4f0b-8cb9-46b0c9e6094b/pathls3e_l1_u2_05_E_p27.mp3"],[2,6,"Lesson A Listen F","27","1a4c0f0f-f98e-44e1-9d4d-a914efe6fdb1/pathls3e_l1_u2_06_F_p27.mp3"],[2,7,"Lesson A Pronunciation","29","074eb70e-f061-4cc4-a648-8d29b5616611/pathls3e_l1_u2_07_pronunciation_p29.mp3"],[2,8,"Lesson A Speak B","29","b57f0edb-6121-4456-b69f-8aecaa34c619/pathls3e_l1_u2_08_B_p29.mp3"],[2,9,"Lesson B Vocab A","32","9a69182f-f9c3-434d-b5d3-15cdbc5e131d/pathls3e_l1_u2_09_A_p32.mp3"],[2,10,"Lesson B Vocab B","32","d094052d-6f8c-48f2-a7cb-d728a5e5ab18/pathls3e_l1_u2_10_B_p32.mp3"],[2,11,"Lesson B Listen B & C","34","824eabcd-894e-487a-b368-917bafe7c39c/pathls3e_l1_u2_11_B_C_p34.mp3"],[2,12,"Lesson B Listen D","35","5478db68-bde0-4b2e-9d2d-317ef3f8bad8/pathls3e_l1_u2_12_D_p35.mp3"],[2,13,"Lesson B Speak D","37","1546d19a-8f1e-4920-9436-15c952eef607/pathls3e_l1_u2_13_D_p37.mp3"],[2,14,"Final Tasks Option 2 A & B","39–40","cf9e6107-98dc-4893-83c5-1dc469d876d4/pathls3e_l1_u2_14_A_B_p39_40.mp3"],[3,1,"Lesson A Vocab A","44","8146d3e3-5991-48d7-98dc-243e39e0ef76/pathls3e_l1_u3_01_A_p44.mp3"],[3,2,"Lesson A Vocab B","44","c6468d74-29eb-443a-bbdf-88f026ad524f/pathls3e_l1_u3_02_B_p44.mp3"],[3,3,"Lesson A Listen B, C & D","47","fffbbcf9-1ce9-453d-b5b1-a6a2a354f84f/pathls3e_l1_u3_03_B_C_D_p47.mp3"],[3,4,"Lesson A Speak A","48","aa3a582e-d912-464f-92a2-41621a634afc/pathls3e_l1_u3_04_A_p48.mp3"],[3,5,"Lesson B Vocab A","52","8693530b-5bff-4ae2-969f-a29a9b047b29/pathls3e_l1_u3_05_A_p52.mp3"],[3,6,"Lesson B Vocab B","52","ce88a6a6-56d6-4832-aad8-767bac72f819/pathls3e_l1_u3_06_B_p52.mp3"],[3,7,"Lesson B Vocab E","53","fbc23df0-14c2-4b88-be16-4e9ed439fe76/pathls3e_l1_u3_07_E_p53.mp3"],[3,8,"Lesson B Listen B & C","54–55","237583fc-a2d9-4ac0-887e-adcead236377/pathls3e_l1_u3_08_B_C_p54_55.mp3"],[3,9,"Lesson B Listen D","55","e22b7188-12c1-4d9c-b72c-92744127d80d/pathls3e_l1_u3_09_D_p55.mp3"],[3,10,"Lesson B Pronunciation","56","2d64e2ac-90b3-43a1-ab1c-a7c33a4edf00/pathls3e_l1_u3_10_pronunciation_p56.mp3"],[3,11,"Lesson B Speak A","56","f8be5e81-2b1a-4425-8149-1283c8cdbef3/pathls3e_l1_u3_11_A_p56.mp3"],[3,12,"Lesson B Speak B","56","5a25da3f-ec6b-4a9d-8970-8fd1e6975fb9/pathls3e_l1_u3_12_B_p56.mp3"],[3,13,"Lesson B Speak D","57","b2e103b6-3549-43e2-9e53-e32c74738aeb/pathls3e_l1_u3_13_D_p57.mp3"],[3,14,"Final Tasks Option 2 A & B","60","142af85f-1f4e-4178-9d55-51f8f518af6d/pathls3e_l1_u3_14_A_B_p60.mp3"],[4,1,"Lesson A Vocab A","64","5d037147-0c9c-43b4-a67a-3a64e6e78864/pathls3e_l1_u4_01_A_p64.mp3"],[4,2,"Lesson A Vocab B","64","6b95bf0d-cb31-48c9-8dcf-4a33c6733795/pathls3e_l1_u4_02_B_p64.mp3"],[4,3,"Lesson A Listen B & D","67","bdde781c-ae21-4ba4-a1f8-5f06bf88822c/pathls3e_l1_u4_03_B_D_p67.mp3"],[4,4,"Lesson A Listen C","67","f15ffb89-370a-41da-b965-1aa4a67663c1/pathls3e_l1_u4_04_C_p67.mp3"],[4,5,"Lesson A Pronunciation","69","1bc8b796-b847-4cbf-91d1-21bf7886bbd7/pathls3e_l1_u4_05__pronunciation_p69.mp3"],[4,6,"Lesson A Speak C","69","9fe86c5d-9f3a-427c-b3a2-0f34b5aaec85/pathls3e_l1_u4_06_C_p69.mp3"],[4,7,"Lesson B Vocab A","72","e96fc06a-3b76-45c0-9655-fc379a4ae169/pathls3e_l1_u4_07_A_p72.mp3"],[4,8,"Lesson B Vocab B","72","65ab599a-c145-48bb-b0ef-8d6f53acf9e7/pathls3e_l1_u4_08_B_p72.mp3"],[4,9,"Lesson B Listen B & D","74–75","e6ded3b3-2e45-4771-a13d-003f6b4107ed/pathls3e_l1_u4_09_B_D_p74_75.mp3"],[4,10,"Lesson B Listen E","75","3db98f9c-e15f-40b9-89f9-8823fa20673e/pathls3e_l1_u4_10_E_p75.mp3"],[4,11,"Lesson B Speak A","76","c5623013-ba32-40c1-b74d-f878b59eb319/pathls3e_l1_u4_11_A_p76.mp3"],[4,12,"Final Tasks Option 2 A","80","83198b81-774f-46ec-b524-e03b3835aba9/pathls3e_l1_u4_12_A_p80.mp3"],[5,1,"Lesson A Vocab A","84","20ed3d5d-68c3-443b-bcd9-705a6d372ef5/pathls3e_l1_u5_01_A_p84.mp3"],[5,2,"Lesson A Vocab B","84","6dbc2a9a-6f5e-440b-8d0e-e1f3a3027ddc/pathls3e_l1_u5_02_B_p84.mp3"],[5,3,"Lesson A Listen B","87","c686a5a7-d975-495f-942c-f589f39b450d/pathls3e_l1_u5_03_B_p87.mp3"],[5,4,"Lesson A Listen C & D","87","134bc9c1-d0f6-4361-9eb1-05120472702d/pathls3e_l1_u5_04_C_D_p87.mp3"],[5,5,"Lesson A Speak B","89","66919ddd-844f-4c3d-a26d-739816b3dbdd/pathls3e_l1_u5_05_B_p89.mp3"],[5,6,"Lesson A Pronunciation","90","e797741a-f060-4cdf-b56e-7d249825cb9a/pathls3e_l1_u5_06__pronunciation_p90.mp3"],[5,7,"Lesson A Speak D","90","48c25daf-8af6-43ae-a8ea-f6d56606adb2/pathls3e_l1_u5_07_D_p90.mp3"],[5,8,"Lesson A Speak E","90","83941658-10ba-4c17-88d9-6fdcd277a176/pathls3e_l1_u5_08_E_p90.mp3"],[5,9,"Lesson A Speak F","90","d0cbc3e0-8601-425d-bf3a-07a463180a2c/pathls3e_l1_u5_09_F_p90.mp3"],[5,10,"Lesson B Vocab A","92","a018964b-7543-4d2b-9936-2432ed834fcd/pathls3e_l1_u5_10_A_p92.mp3"],[5,11,"Lesson B Vocab B","93","0d7d759e-35ad-403e-8981-bc2ed4824093/pathls3e_l1_u5_11_B_p93.mp3"],[5,12,"Lesson B Listen B & C","95","834d4025-c119-4646-97a9-fd30fdfa0cbb/pathls3e_l1_u5_12_B_C_p95.mp3"],[5,13,"Lesson B Listen D","95","6467fce2-d9e0-4130-bc7d-85767f387724/pathls3e_l1_u5_13_D_p95.mp3"],[5,14,"Lesson B Speak B","96","194af024-df59-4eb0-b994-ff84e60c07e6/pathls3e_l1_u5_14_B_p96.mp3"],[5,15,"Final Tasks Option 2 A & B","100","0b003239-563f-4fa0-8a52-ef257d09c0d7/pathls3e_l1_u5_15_A_B_p100.mp3"],[6,1,"Lesson A Vocab A","104","26513895-d68f-4c10-9dfd-71cd304ca150/pathls3e_l1_u6_01_A_p104.mp3"],[6,2,"Lesson A Vocab B","104","d1972573-eb21-4444-9539-da6192576bc7/pathls3e_l1_u6_02_B_p104.mp3"],[6,3,"Lesson A Listen B & C","106–107","8bcdb926-2de8-436c-8096-bd7a62972eb5/pathls3e_l1_u6_03_B_C_p106_107.mp3"],[6,4,"Lesson A Listen D","107","118b38fb-4496-45a2-9701-31495a091739/pathls3e_l1_u6_04_D_p107.mp3"],[6,5,"Lesson A Listen E","107","2183493c-9a27-4a0e-bd29-5a7c277f9314/pathls3e_l1_u6_05_E_p107.mp3"],[6,6,"Lesson A Pronunciation","109","845a3756-7fe0-41da-acd1-255f1ae5322b/pathls3e_l1_u6_06_pronunciation_p109.mp3"],[6,7,"Lesson A Speak E","109","f942ea2f-3546-4dcd-b516-6d76f25c8677/pathls3e_l1_u6_07_E_p109.mp3"],[6,8,"Lesson B Vocab A","112","59f72292-5adf-4222-a0d2-9cf7f48e00a1/pathls3e_l1_u6_08_A_p112.mp3"],[6,9,"Lesson B Vocab B","112","89a15004-5b81-4653-b680-06a498979634/pathls3e_l1_u6_09_B_p112.mp3"],[6,10,"Lesson B Listen B & C","114","4881fd22-f868-47c7-8568-d5b30f28d492/pathls3e_l1_u6_10_B_C_p114.mp3"],[6,11,"Lesson B Listen D","115","f0b6935d-dec8-4073-8382-b3240e6e0eaf/pathls3e_l1_u6_11_D_p115.mp3"],[6,12,"Final Tasks Option 2 A & B","120","fc9d9791-dc58-4c6d-9292-aa18e3198561/pathls3e_l1_u6_12_A_B_p120.mp3"],[7,1,"Lesson A Vocab A","124","a5ff2526-ec33-4fa8-be9f-fefc71d4890e/pathls3e_l1_u7_01_A_p124.mp3"],[7,2,"Lesson A Vocab B","124","577c32fb-f29e-44cb-9b6d-93082fd59bf9/pathls3e_l1_u7_02_B_p124.mp3"],[7,3,"Lesson A Listen B & C","126","c99fa539-00df-410e-b1b7-4ae69fb27e0c/pathls3e_l1_u7_03_B_C_p126.mp3"],[7,4,"Lesson A Listen D","126","5110d34e-7d1c-4742-a5e3-656c588a6dfe/pathls3e_l1_u7_04_D_p126.mp3"],[7,5,"Lesson B Vocab A","132","c02245ef-544e-4a09-aa6e-8433a4f1ded4/pathls3e_l1_u7_05_A_p132.mp3"],[7,6,"Lesson B Vocab B","132","9be0a2ef-6241-4344-88ce-99d0d3c3dfe4/pathls3e_l1_u7_06_B_p132.mp3"],[7,7,"Lesson B Listen B","134","2d8b7abc-4cb4-4f84-b197-729202bdd5ba/pathls3e_l1_u7_07_B_p134.mp3"],[7,8,"Lesson B Listen C & D","134–135","cc20a01e-59c7-42a5-8e18-5298007b0272/pathls3e_l1_u7_08_C_D_p134_135.mp3"],[7,9,"Lesson B Pronunciation","135","b7a15988-f7ef-4db6-868e-55bff4528da6/pathls3e_l1_u7_09_pronunciation_p135.mp3"],[7,10,"Lesson B Listen E","135","3e228ce1-e417-41d8-b614-76cf317b745e/pathls3e_l1_u7_10_E_p135.mp3"],[7,11,"Lesson B Speak A","136","2f2e1fa9-e030-482f-ab0e-a9f3ec3dd77e/pathls3e_l1_u7_11_A_p136.mp3"],[7,12,"Review B","138","c975ec03-959c-4bf3-b8c2-76489a0c7298/pathls3e_l1_u7_12_B_p138.mp3"],[7,13,"Final Tasks Option 2 A","140","aed846ed-2300-44f6-ac57-a727945d2dfd/pathls3e_l1_u7_13_A_p140.mp3"],[8,1,"Lesson A Vocab A","144","ab4c6d57-0196-4507-94bd-88010226937d/pathls3e_l1_u8_01_A_p144.mp3"],[8,2,"Lesson A Vocab B","144","42de48e4-238e-4d9b-8107-32c1dd68b57b/pathls3e_l1_u8_02_B_p144.mp3"],[8,3,"Lesson A Listen B","146","7f13bc08-5fc0-4124-9616-fb837a03dec7/pathls3e_l1_u8_03_B_p146.mp3"],[8,4,"Lesson A Listen C","146","c88e6003-4a4a-40c0-898a-77cbb12eb017/pathls3e_l1_u8_04_C_p146.mp3"],[8,5,"Lesson A Listen D","147","6c292aac-e698-4b82-a7b4-4f6acf9c004b/pathls3e_l1_u8_05_D_p147.mp3"],[8,6,"Lesson A Speak A","148","4637063a-80e8-47ad-8a0e-31e7e39ceb14/pathls3e_l1_u8_06_A_p148.mp3"],[8,7,"Lesson B Vocab A","152","1df28a2e-df4e-4308-a0c4-6af0e121607c/pathls3e_l1_u8_07_A_p152.mp3"],[8,8,"Lesson B Vocab B","152","7ccf27af-89ad-445d-a115-b22e1e9dfd01/pathls3e_l1_u8_08_B_p152.mp3"],[8,9,"Lesson B Vocab D","153","a2fc4763-c989-4ad3-a80a-0f7da9f0357d/pathls3e_l1_u8_09_D_p153.mp3"],[8,10,"Lesson B Vocab E","153","6bf3197b-69d9-47c5-9eb3-f6c8e445504d/pathls3e_l1_u8_10_E_p153.mp3"],[8,11,"Lesson B Listen B & C","154","4fb21b7e-cffa-4c20-b701-f9b8de25559b/pathls3e_l1_u8_11_B_C_p154.mp3"],[8,12,"Lesson B Pronunciation","154","3da860fb-3b96-4947-abd9-d318a632a877/pathls3e_l1_u8_12_pronunciation_p154.mp3"],[8,13,"Lesson B Listen D","155","cc1c34e3-c474-4023-be3a-1852f0b4af9f/pathls3e_l1_u8_13_D_p155.mp3"],[8,14,"Lesson B Listen E","155","b13dd3ee-0fe7-4ac4-95de-78299d45eee1/pathls3e_l1_u8_14_E_p155.mp3"],[8,15,"Lesson B Speak A","156","60bb8ca3-2e7a-4fdb-b44f-aa4762ff6652/pathls3e_l1_u8_15_A_p156.mp3"],[8,16,"Final Tasks Option 2 A & B","160","f2b1a277-48eb-4979-8e8d-e6e2c5fd97c0/pathls3e_l1_u8_16_A_B_p160.mp3"],[9,1,"Lesson A Vocab A","164","30b46193-367c-499e-b176-92ee35ecc3a7/pathls3e_l1_u9_01_A_p164.mp3"],[9,2,"Lesson A Vocab B","164","906ec6b1-23d0-42a2-bd3a-8e23874a469b/S3_214148_pathls3e_l1_u9_02_B_p164.orig.mp3"],[9,3,"Lesson A Listen B","166","c47ce7f8-773f-44c7-b5a7-2bf155bacbd7/pathls3e_l1_u9_03_B_p166.mp3"],[9,4,"Lesson A Listen C","167","714360f8-51d4-4290-becf-43ed4299047e/pathls3e_l1_u9_04_C_p167.mp3"],[9,5,"Lesson A Listen D","167","f9d57aa8-91dd-414c-9fce-f618aa1d4739/pathls3e_l1_u9_05_D_p167.mp3"],[9,6,"Lesson A Listen E","167","f10d8cb8-3f33-41a6-8fd3-899885d4e73d/pathls3e_l1_u9_06_E_p167.mp3"],[9,7,"Lesson A Speak C","169","754928ef-2e0e-426f-828c-11fd5a6ca3d6/pathls3e_l1_u9_07_C_p169.mp3"],[9,8,"Lesson B Vocab A","172","6990d7f0-be21-4988-9543-ab106657de70/pathls3e_l1_u9_08_A_p172.mp3"],[9,9,"Lesson B Vocab C","173","2074fffe-2337-40bb-b171-67d958777c01/pathls3e_l1_u9_09_C_p173.mp3"],[9,10,"Lesson B Vocab E","173","7711ba92-f34d-4589-8b86-2153e90ae801/pathls3e_l1_u9_10_E_p173.mp3"],[9,11,"Lesson B Listen B & C","174","35763457-81a3-4401-befb-11fcc15085c1/pathls3e_l1_u9_11_B_C_p174.mp3"],[9,12,"Lesson B Pronunciation","174","772febb4-a621-47e8-8519-ca6d3ec17b6f/pathls3e_l1_u9_12_pronuncation_p174.mp3"],[9,13,"Lesson B Listen D","175","6a38c095-dd66-4a4a-9276-6925d90341de/pathls3e_l1_u9_13_D_p175.mp3"],[9,14,"Lesson B Speak D","177","721c27f0-58d9-4dbb-889f-b0df541cecbf/pathls3e_l1_u9_14_D_p177.mp3"],[9,15,"Review B","178","05e9115c-3868-4e7a-89e0-b1ec04c6b5f0/pathls3e_l1_u9_15_B_p178.mp3"],[9,16,"Final Tasks Option 2 A","180","729fe29a-e1a1-4bb2-aa0d-96c2a4aa2375/pathls3e_l1_u9_16_A_p180.mp3"],[10,1,"Lesson A Vocab A","184","6ab8c36b-a896-49fe-b8bf-5f72e7b22efb/pathls3e_l1_u10_01_A_p184.mp3"],[10,2,"Lesson A Vocab B","184","e91dce8f-fe88-4ddb-a7fa-b982c043359a/pathls3e_l1_u10_02_B_p184.mp3"],[10,3,"Lesson A Vocab C","184","16857a83-453b-45c8-96e5-29eb9fa58053/pathls3e_l1_u10_03_C_p184.mp3"],[10,4,"Lesson A Listen C & D","186–187","a85d38c6-3210-431b-91b6-3ac5a3dc05cb/pathls3e_l1_u10_04_C_D_p186_187.mp3"],[10,5,"Lesson A Listen E","187","80eb8bab-db18-49c1-90bf-c7c81c8e8d85/pathls3e_l1_u10_05_E_p187.mp3"],[10,6,"Lesson A Pronunciation","188","e7c79b5a-a2b6-42aa-b653-3d7bf4ce6b72/pathls3e_l1_u10_06_pronunciation_p188.mp3"],[10,7,"Lesson A Speak A","188","bfb3b7cb-301b-4b51-9389-492b9b4a255b/pathls3e_l1_u10_07_A_p188.mp3"],[10,8,"Lesson A Speak B","188","201d3eb6-574b-4c7a-b89d-759aa846b9fd/pathls3e_l1_u10_08_B_p188.mp3"],[10,9,"Lesson B Vocab A","192","af8f0234-e4b7-4cb3-81ae-7e0914e28647/pathls3e_l1_u10_09_A_p192.mp3"],[10,10,"Lesson B Vocab B","193","97447026-cba6-49bf-b77e-91caffcfcaa7/pathls3e_l1_u10_10_B_p193.mp3"],[10,11,"Lesson B Listen B & C","194","38e38cb9-efdb-436f-98db-ac056e5b91fb/pathls3e_l1_u10_11_B_p194.mp3"],[10,12,"Lesson B Speak B","196","0b6f32b6-1220-4702-b107-940a4ff94570/pathls3e_l1_u10_12_B_p196.mp3"],[10,13,"Lesson B Speak C","197","0809aa2c-7760-4cb9-9a9f-8d9ea722eeae/pathls3e_l1_u10_13_C_p197.mp3"],[10,14,"Final Tasks Option 2 A & B","199–200","bb80342c-94da-465f-b9e4-4cf3a7e7acbb/pathls3e_l1_u10_14_A_B_p199_200.mp3"]].map(([u,n,t,p,f])=>{const ps=p.split('–').map(Number);return{k:'a',u,n,t,p,f,lo:ps[0],hi:ps[1]||ps[0],code:u+'.'+String(n).padStart(2,'0'),les:/^Lesson ([AB])/.test(t)?'Lesson '+t[7]:t.startsWith('Final')?'Final Tasks':'Review'}});
-const VID=[[1,1,"Video: Working in the Wild","11","c6467866-8d0c-46ac-b2ea-940499bf53fb/pathls3e_l1_u1_video_p11.mp4"],[1,2,"Animation: What Does It Take to Be an Explorer?","14","43b23402-244a-4921-a93d-561e24361f7e/pathls3e_l1_u1_video_p14.mp4"],[2,1,"Slideshow: Remembering the Past","26","f0cd7862-cdb5-4227-a39f-b625bfb7a78c/pathls3e_l1_u2_video_p26.mp4"],[2,2,"Video: A Shared Memory","31","99a3dffa-2617-4d36-947b-f8d8f3ad47ce/pathls3e_l1_u2_video_p31.mp4"],[3,1,"Video: Advertising Just for You","51","b303be86-b964-4168-8491-3f618c7f5d0a/pathls3e_l1_u3_video_p51.mp4"],[3,2,"Slideshow: Graphic Design","54","c5391ac3-b18c-48d4-be06-56029251aab9/pathls3e_l1_u3_video_p54.mp4"],[4,1,"Slideshow: Strange Weather","67","bcaf670d-4ac7-4e5b-9657-cd3d54b6b4be/pathls3e_l1_u4_video_p67.mp4"],[4,2,"Video: Understanding Tornadoes","71","c83620e1-67ef-4c1b-b2b0-2b423716aee2/pathls3e_l1_u4_video_p71.mp4"],[5,1,"Animation: Food Fact or Fiction?","87","80aec321-aada-4862-bed9-b6001133aacf/pathls3e_l1_u5_video_p87.mp4"],[5,2,"Video: How We Taste Food","91","099910bc-e62e-4127-9103-3ce5ae85d6ef/pathls3e_l1_u5_video_p91.mp4"],[6,1,"Slideshow: Housing Solutions","106","e0b6a303-d900-45dc-af8c-a89b3b086f6e/pathls3e_l1_u6_video_p106.mp4"],[6,2,"Video: Steel Container Buildings","111","73a3f732-f45f-466e-b80f-aa67f4ff1310/pathls3e_l1_u6_video_p111.mp4"],[7,1,"Video: Brain Connections","131","c2e1ab97-8d44-496e-869c-3023ee865dc4/pathls3e_l1_u7_video_p131.mp4"],[7,2,"Animation: The Benefits of Bacteria","134","b5b1a54e-01e4-4bcc-8357-a1a251c26e3e/pathls3e_l1_u7_video_p134.mp4"],[8,1,"Slideshow: Temporary Art","146","ecf8c455-393d-4db2-8c8d-65cd7976c60f/pathls3e_l1_u8_video_p146.mp4"],[8,2,"Video: Making Art from Recycled Glass","151","1075a8ee-4054-42dc-856b-8fec4e232fcf/pathls3e_l1_u8_video_p151.mp4"],[9,1,"Slideshow: The Penguins at Simon's Town","166","33011019-8d61-4b9c-88f6-55c61554b8cb/pathls3e_l1_u9_video_p166.mp4"],[9,2,"Video: Falcon Farmers","171","a8f5065e-0656-4302-973d-8bc9f6b3c71b/pathls3e_l1_u9_video_p171.mp4"],[10,1,"Video: A School for Communication","191","f25a856d-f27c-4503-95ed-f2adeed9b82b/pathls3e_l1_u10_video_p191.mp4"],[10,2,"Animation: The Importance of Gestures","194","72478dfc-b437-488d-b9d2-22080c7840bc/pathls3e_l1_u10_video_p194.mp4"]].map(([u,n,t,p,f])=>({k:'v',u,n,t,p,f,lo:+p,hi:+p,code:u+'.V'+n,les:'Videos'}));
-const D=[];for(let u=1;u<=10;u++)D.push(...VID.filter(r=>r.u===u),...AUD.filter(r=>r.u===u));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const q=document.getElementById('q'),clr=document.getElementById('clr'),list=document.getElementById('list'),count=document.getElementById('count'),chips=document.getElementById('chips');
-let unit=store.get('pls1-unit',0),kind=store.get('pls1-kind','all');
-q.value=store.get('pls1-q','');
-chips.innerHTML=['All',...UNITS.map((_,i)=>'Unit '+(i+1))].map((l,i)=>`<button data-u="${i}" aria-pressed="${i===unit}">${l}</button>`).join('');
-const kinds=document.getElementById('kinds');
+const $=id=>document.getElementById(id);
+const INLINE=window.self===window.top;
+
+/* ---------- Pathways (National Geographic) ---------- */
+const NGA=[[1,1,"Lesson A Vocab A","4","16df136c-825f-49c1-a44b-3e2790a511e0/pathls3e_l1_u1_01_A_p4.mp3"],[1,2,"Lesson A Vocab B","4","87e6b8a5-c402-495f-a465-02121f16badf/pathls3e_l1_u1_02_B_p4.mp3"],[1,3,"Lesson A Vocab D","5","efcb7f1e-3d72-4db0-9cde-6dd9461b9d8a/pathls3e_l1_u1_03_D_p5.mp3"],[1,4,"Lesson A Listen B & D","6–7","36bce749-5bd8-4b08-9284-205351e4e716/pathls3e_l1_u1_04_B_D_p6_7.mp3"],[1,5,"Lesson A Listen F","7","f861ac86-8d33-4f69-bf4d-2415224f8033/pathls3e_l1_u1_05_F_p7.mp3"],[1,6,"Lesson A Pronunciation","9","d80594ae-fca6-48c0-827d-ab3d70b7a3c4/pathls3e_l1_u1_06_pronunciation_p9.mp3"],[1,7,"Lesson A Speak D","9","c6931403-c5f3-4b7d-8c4d-63a34209055c/pathls3e_l1_u1_07_D_p9.mp3"],[1,8,"Lesson B Vocab A","12","36c3d38a-3a89-4d64-96ff-6840b0a6b0d5/pathls3e_l1_u1_08_A_p12.mp3"],[1,9,"Lesson B Vocab B","12","bc76ff58-c589-4171-bda7-54b68955d98c/pathls3e_l1_u1_09_B_p12.mp3"],[1,10,"Lesson B Vocab D","13","c1ec255d-2ccb-4a39-8093-e0c43bde94fa/pathls3e_l1_u1_10_D_p13.mp3"],[1,11,"Lesson B Listen B & D","14–15","c005e115-6195-4517-b2c9-101bbe6ff837/pathls3e_l1_u1_11_B_D_p14_15.mp3"],[1,12,"Lesson B Listen F","15","a7d17064-19b7-4aee-9ad8-b90b8e73e530/pathls3e_l1_u1_12_F_p15.mp3"],[1,13,"Lesson B Speak A","16","d7966d7a-d9c0-4b51-9b73-ca3e2ebfbe7c/pathls3e_l1_u1_13_A_p16.mp3"],[1,14,"Final Tasks Option 2 A & B","20","c1b60c26-355c-42ec-9e87-d256d2f5457a/pathls3e_l1_u1_14_A_B_p20.mp3"],[2,1,"Lesson A Vocab A","24","e2ab1ded-f78b-4609-ace7-df445862e997/pathls3e_l1_u2_01_A_p24.mp3"],[2,2,"Lesson A Vocab B","24","6f341af9-0a2b-4331-981a-00f2a3069bf1/pathls3e_l1_u2_02_B_p24.mp3"],[2,3,"Lesson A Listen B","26","2343f919-eb8e-40a5-8bbc-187f2f1248a8/pathls3e_l1_u2_03_B_p26.mp3"],[2,4,"Lesson A Listen D","27","d2845375-9a9e-4abb-9d5e-b51f8534dc5d/pathls3e_l1_u2_04_D_p27.mp3"],[2,5,"Lesson A Listen E","27","e8ee9393-8c10-4f0b-8cb9-46b0c9e6094b/pathls3e_l1_u2_05_E_p27.mp3"],[2,6,"Lesson A Listen F","27","1a4c0f0f-f98e-44e1-9d4d-a914efe6fdb1/pathls3e_l1_u2_06_F_p27.mp3"],[2,7,"Lesson A Pronunciation","29","074eb70e-f061-4cc4-a648-8d29b5616611/pathls3e_l1_u2_07_pronunciation_p29.mp3"],[2,8,"Lesson A Speak B","29","b57f0edb-6121-4456-b69f-8aecaa34c619/pathls3e_l1_u2_08_B_p29.mp3"],[2,9,"Lesson B Vocab A","32","9a69182f-f9c3-434d-b5d3-15cdbc5e131d/pathls3e_l1_u2_09_A_p32.mp3"],[2,10,"Lesson B Vocab B","32","d094052d-6f8c-48f2-a7cb-d728a5e5ab18/pathls3e_l1_u2_10_B_p32.mp3"],[2,11,"Lesson B Listen B & C","34","824eabcd-894e-487a-b368-917bafe7c39c/pathls3e_l1_u2_11_B_C_p34.mp3"],[2,12,"Lesson B Listen D","35","5478db68-bde0-4b2e-9d2d-317ef3f8bad8/pathls3e_l1_u2_12_D_p35.mp3"],[2,13,"Lesson B Speak D","37","1546d19a-8f1e-4920-9436-15c952eef607/pathls3e_l1_u2_13_D_p37.mp3"],[2,14,"Final Tasks Option 2 A & B","39–40","cf9e6107-98dc-4893-83c5-1dc469d876d4/pathls3e_l1_u2_14_A_B_p39_40.mp3"],[3,1,"Lesson A Vocab A","44","8146d3e3-5991-48d7-98dc-243e39e0ef76/pathls3e_l1_u3_01_A_p44.mp3"],[3,2,"Lesson A Vocab B","44","c6468d74-29eb-443a-bbdf-88f026ad524f/pathls3e_l1_u3_02_B_p44.mp3"],[3,3,"Lesson A Listen B, C & D","47","fffbbcf9-1ce9-453d-b5b1-a6a2a354f84f/pathls3e_l1_u3_03_B_C_D_p47.mp3"],[3,4,"Lesson A Speak A","48","aa3a582e-d912-464f-92a2-41621a634afc/pathls3e_l1_u3_04_A_p48.mp3"],[3,5,"Lesson B Vocab A","52","8693530b-5bff-4ae2-969f-a29a9b047b29/pathls3e_l1_u3_05_A_p52.mp3"],[3,6,"Lesson B Vocab B","52","ce88a6a6-56d6-4832-aad8-767bac72f819/pathls3e_l1_u3_06_B_p52.mp3"],[3,7,"Lesson B Vocab E","53","fbc23df0-14c2-4b88-be16-4e9ed439fe76/pathls3e_l1_u3_07_E_p53.mp3"],[3,8,"Lesson B Listen B & C","54–55","237583fc-a2d9-4ac0-887e-adcead236377/pathls3e_l1_u3_08_B_C_p54_55.mp3"],[3,9,"Lesson B Listen D","55","e22b7188-12c1-4d9c-b72c-92744127d80d/pathls3e_l1_u3_09_D_p55.mp3"],[3,10,"Lesson B Pronunciation","56","2d64e2ac-90b3-43a1-ab1c-a7c33a4edf00/pathls3e_l1_u3_10_pronunciation_p56.mp3"],[3,11,"Lesson B Speak A","56","f8be5e81-2b1a-4425-8149-1283c8cdbef3/pathls3e_l1_u3_11_A_p56.mp3"],[3,12,"Lesson B Speak B","56","5a25da3f-ec6b-4a9d-8970-8fd1e6975fb9/pathls3e_l1_u3_12_B_p56.mp3"],[3,13,"Lesson B Speak D","57","b2e103b6-3549-43e2-9e53-e32c74738aeb/pathls3e_l1_u3_13_D_p57.mp3"],[3,14,"Final Tasks Option 2 A & B","60","142af85f-1f4e-4178-9d55-51f8f518af6d/pathls3e_l1_u3_14_A_B_p60.mp3"],[4,1,"Lesson A Vocab A","64","5d037147-0c9c-43b4-a67a-3a64e6e78864/pathls3e_l1_u4_01_A_p64.mp3"],[4,2,"Lesson A Vocab B","64","6b95bf0d-cb31-48c9-8dcf-4a33c6733795/pathls3e_l1_u4_02_B_p64.mp3"],[4,3,"Lesson A Listen B & D","67","bdde781c-ae21-4ba4-a1f8-5f06bf88822c/pathls3e_l1_u4_03_B_D_p67.mp3"],[4,4,"Lesson A Listen C","67","f15ffb89-370a-41da-b965-1aa4a67663c1/pathls3e_l1_u4_04_C_p67.mp3"],[4,5,"Lesson A Pronunciation","69","1bc8b796-b847-4cbf-91d1-21bf7886bbd7/pathls3e_l1_u4_05__pronunciation_p69.mp3"],[4,6,"Lesson A Speak C","69","9fe86c5d-9f3a-427c-b3a2-0f34b5aaec85/pathls3e_l1_u4_06_C_p69.mp3"],[4,7,"Lesson B Vocab A","72","e96fc06a-3b76-45c0-9655-fc379a4ae169/pathls3e_l1_u4_07_A_p72.mp3"],[4,8,"Lesson B Vocab B","72","65ab599a-c145-48bb-b0ef-8d6f53acf9e7/pathls3e_l1_u4_08_B_p72.mp3"],[4,9,"Lesson B Listen B & D","74–75","e6ded3b3-2e45-4771-a13d-003f6b4107ed/pathls3e_l1_u4_09_B_D_p74_75.mp3"],[4,10,"Lesson B Listen E","75","3db98f9c-e15f-40b9-89f9-8823fa20673e/pathls3e_l1_u4_10_E_p75.mp3"],[4,11,"Lesson B Speak A","76","c5623013-ba32-40c1-b74d-f878b59eb319/pathls3e_l1_u4_11_A_p76.mp3"],[4,12,"Final Tasks Option 2 A","80","83198b81-774f-46ec-b524-e03b3835aba9/pathls3e_l1_u4_12_A_p80.mp3"],[5,1,"Lesson A Vocab A","84","20ed3d5d-68c3-443b-bcd9-705a6d372ef5/pathls3e_l1_u5_01_A_p84.mp3"],[5,2,"Lesson A Vocab B","84","6dbc2a9a-6f5e-440b-8d0e-e1f3a3027ddc/pathls3e_l1_u5_02_B_p84.mp3"],[5,3,"Lesson A Listen B","87","c686a5a7-d975-495f-942c-f589f39b450d/pathls3e_l1_u5_03_B_p87.mp3"],[5,4,"Lesson A Listen C & D","87","134bc9c1-d0f6-4361-9eb1-05120472702d/pathls3e_l1_u5_04_C_D_p87.mp3"],[5,5,"Lesson A Speak B","89","66919ddd-844f-4c3d-a26d-739816b3dbdd/pathls3e_l1_u5_05_B_p89.mp3"],[5,6,"Lesson A Pronunciation","90","e797741a-f060-4cdf-b56e-7d249825cb9a/pathls3e_l1_u5_06__pronunciation_p90.mp3"],[5,7,"Lesson A Speak D","90","48c25daf-8af6-43ae-a8ea-f6d56606adb2/pathls3e_l1_u5_07_D_p90.mp3"],[5,8,"Lesson A Speak E","90","83941658-10ba-4c17-88d9-6fdcd277a176/pathls3e_l1_u5_08_E_p90.mp3"],[5,9,"Lesson A Speak F","90","d0cbc3e0-8601-425d-bf3a-07a463180a2c/pathls3e_l1_u5_09_F_p90.mp3"],[5,10,"Lesson B Vocab A","92","a018964b-7543-4d2b-9936-2432ed834fcd/pathls3e_l1_u5_10_A_p92.mp3"],[5,11,"Lesson B Vocab B","93","0d7d759e-35ad-403e-8981-bc2ed4824093/pathls3e_l1_u5_11_B_p93.mp3"],[5,12,"Lesson B Listen B & C","95","834d4025-c119-4646-97a9-fd30fdfa0cbb/pathls3e_l1_u5_12_B_C_p95.mp3"],[5,13,"Lesson B Listen D","95","6467fce2-d9e0-4130-bc7d-85767f387724/pathls3e_l1_u5_13_D_p95.mp3"],[5,14,"Lesson B Speak B","96","194af024-df59-4eb0-b994-ff84e60c07e6/pathls3e_l1_u5_14_B_p96.mp3"],[5,15,"Final Tasks Option 2 A & B","100","0b003239-563f-4fa0-8a52-ef257d09c0d7/pathls3e_l1_u5_15_A_B_p100.mp3"],[6,1,"Lesson A Vocab A","104","26513895-d68f-4c10-9dfd-71cd304ca150/pathls3e_l1_u6_01_A_p104.mp3"],[6,2,"Lesson A Vocab B","104","d1972573-eb21-4444-9539-da6192576bc7/pathls3e_l1_u6_02_B_p104.mp3"],[6,3,"Lesson A Listen B & C","106–107","8bcdb926-2de8-436c-8096-bd7a62972eb5/pathls3e_l1_u6_03_B_C_p106_107.mp3"],[6,4,"Lesson A Listen D","107","118b38fb-4496-45a2-9701-31495a091739/pathls3e_l1_u6_04_D_p107.mp3"],[6,5,"Lesson A Listen E","107","2183493c-9a27-4a0e-bd29-5a7c277f9314/pathls3e_l1_u6_05_E_p107.mp3"],[6,6,"Lesson A Pronunciation","109","845a3756-7fe0-41da-acd1-255f1ae5322b/pathls3e_l1_u6_06_pronunciation_p109.mp3"],[6,7,"Lesson A Speak E","109","f942ea2f-3546-4dcd-b516-6d76f25c8677/pathls3e_l1_u6_07_E_p109.mp3"],[6,8,"Lesson B Vocab A","112","59f72292-5adf-4222-a0d2-9cf7f48e00a1/pathls3e_l1_u6_08_A_p112.mp3"],[6,9,"Lesson B Vocab B","112","89a15004-5b81-4653-b680-06a498979634/pathls3e_l1_u6_09_B_p112.mp3"],[6,10,"Lesson B Listen B & C","114","4881fd22-f868-47c7-8568-d5b30f28d492/pathls3e_l1_u6_10_B_C_p114.mp3"],[6,11,"Lesson B Listen D","115","f0b6935d-dec8-4073-8382-b3240e6e0eaf/pathls3e_l1_u6_11_D_p115.mp3"],[6,12,"Final Tasks Option 2 A & B","120","fc9d9791-dc58-4c6d-9292-aa18e3198561/pathls3e_l1_u6_12_A_B_p120.mp3"],[7,1,"Lesson A Vocab A","124","a5ff2526-ec33-4fa8-be9f-fefc71d4890e/pathls3e_l1_u7_01_A_p124.mp3"],[7,2,"Lesson A Vocab B","124","577c32fb-f29e-44cb-9b6d-93082fd59bf9/pathls3e_l1_u7_02_B_p124.mp3"],[7,3,"Lesson A Listen B & C","126","c99fa539-00df-410e-b1b7-4ae69fb27e0c/pathls3e_l1_u7_03_B_C_p126.mp3"],[7,4,"Lesson A Listen D","126","5110d34e-7d1c-4742-a5e3-656c588a6dfe/pathls3e_l1_u7_04_D_p126.mp3"],[7,5,"Lesson B Vocab A","132","c02245ef-544e-4a09-aa6e-8433a4f1ded4/pathls3e_l1_u7_05_A_p132.mp3"],[7,6,"Lesson B Vocab B","132","9be0a2ef-6241-4344-88ce-99d0d3c3dfe4/pathls3e_l1_u7_06_B_p132.mp3"],[7,7,"Lesson B Listen B","134","2d8b7abc-4cb4-4f84-b197-729202bdd5ba/pathls3e_l1_u7_07_B_p134.mp3"],[7,8,"Lesson B Listen C & D","134–135","cc20a01e-59c7-42a5-8e18-5298007b0272/pathls3e_l1_u7_08_C_D_p134_135.mp3"],[7,9,"Lesson B Pronunciation","135","b7a15988-f7ef-4db6-868e-55bff4528da6/pathls3e_l1_u7_09_pronunciation_p135.mp3"],[7,10,"Lesson B Listen E","135","3e228ce1-e417-41d8-b614-76cf317b745e/pathls3e_l1_u7_10_E_p135.mp3"],[7,11,"Lesson B Speak A","136","2f2e1fa9-e030-482f-ab0e-a9f3ec3dd77e/pathls3e_l1_u7_11_A_p136.mp3"],[7,12,"Review B","138","c975ec03-959c-4bf3-b8c2-76489a0c7298/pathls3e_l1_u7_12_B_p138.mp3"],[7,13,"Final Tasks Option 2 A","140","aed846ed-2300-44f6-ac57-a727945d2dfd/pathls3e_l1_u7_13_A_p140.mp3"],[8,1,"Lesson A Vocab A","144","ab4c6d57-0196-4507-94bd-88010226937d/pathls3e_l1_u8_01_A_p144.mp3"],[8,2,"Lesson A Vocab B","144","42de48e4-238e-4d9b-8107-32c1dd68b57b/pathls3e_l1_u8_02_B_p144.mp3"],[8,3,"Lesson A Listen B","146","7f13bc08-5fc0-4124-9616-fb837a03dec7/pathls3e_l1_u8_03_B_p146.mp3"],[8,4,"Lesson A Listen C","146","c88e6003-4a4a-40c0-898a-77cbb12eb017/pathls3e_l1_u8_04_C_p146.mp3"],[8,5,"Lesson A Listen D","147","6c292aac-e698-4b82-a7b4-4f6acf9c004b/pathls3e_l1_u8_05_D_p147.mp3"],[8,6,"Lesson A Speak A","148","4637063a-80e8-47ad-8a0e-31e7e39ceb14/pathls3e_l1_u8_06_A_p148.mp3"],[8,7,"Lesson B Vocab A","152","1df28a2e-df4e-4308-a0c4-6af0e121607c/pathls3e_l1_u8_07_A_p152.mp3"],[8,8,"Lesson B Vocab B","152","7ccf27af-89ad-445d-a115-b22e1e9dfd01/pathls3e_l1_u8_08_B_p152.mp3"],[8,9,"Lesson B Vocab D","153","a2fc4763-c989-4ad3-a80a-0f7da9f0357d/pathls3e_l1_u8_09_D_p153.mp3"],[8,10,"Lesson B Vocab E","153","6bf3197b-69d9-47c5-9eb3-f6c8e445504d/pathls3e_l1_u8_10_E_p153.mp3"],[8,11,"Lesson B Listen B & C","154","4fb21b7e-cffa-4c20-b701-f9b8de25559b/pathls3e_l1_u8_11_B_C_p154.mp3"],[8,12,"Lesson B Pronunciation","154","3da860fb-3b96-4947-abd9-d318a632a877/pathls3e_l1_u8_12_pronunciation_p154.mp3"],[8,13,"Lesson B Listen D","155","cc1c34e3-c474-4023-be3a-1852f0b4af9f/pathls3e_l1_u8_13_D_p155.mp3"],[8,14,"Lesson B Listen E","155","b13dd3ee-0fe7-4ac4-95de-78299d45eee1/pathls3e_l1_u8_14_E_p155.mp3"],[8,15,"Lesson B Speak A","156","60bb8ca3-2e7a-4fdb-b44f-aa4762ff6652/pathls3e_l1_u8_15_A_p156.mp3"],[8,16,"Final Tasks Option 2 A & B","160","f2b1a277-48eb-4979-8e8d-e6e2c5fd97c0/pathls3e_l1_u8_16_A_B_p160.mp3"],[9,1,"Lesson A Vocab A","164","30b46193-367c-499e-b176-92ee35ecc3a7/pathls3e_l1_u9_01_A_p164.mp3"],[9,2,"Lesson A Vocab B","164","906ec6b1-23d0-42a2-bd3a-8e23874a469b/S3_214148_pathls3e_l1_u9_02_B_p164.orig.mp3"],[9,3,"Lesson A Listen B","166","c47ce7f8-773f-44c7-b5a7-2bf155bacbd7/pathls3e_l1_u9_03_B_p166.mp3"],[9,4,"Lesson A Listen C","167","714360f8-51d4-4290-becf-43ed4299047e/pathls3e_l1_u9_04_C_p167.mp3"],[9,5,"Lesson A Listen D","167","f9d57aa8-91dd-414c-9fce-f618aa1d4739/pathls3e_l1_u9_05_D_p167.mp3"],[9,6,"Lesson A Listen E","167","f10d8cb8-3f33-41a6-8fd3-899885d4e73d/pathls3e_l1_u9_06_E_p167.mp3"],[9,7,"Lesson A Speak C","169","754928ef-2e0e-426f-828c-11fd5a6ca3d6/pathls3e_l1_u9_07_C_p169.mp3"],[9,8,"Lesson B Vocab A","172","6990d7f0-be21-4988-9543-ab106657de70/pathls3e_l1_u9_08_A_p172.mp3"],[9,9,"Lesson B Vocab C","173","2074fffe-2337-40bb-b171-67d958777c01/pathls3e_l1_u9_09_C_p173.mp3"],[9,10,"Lesson B Vocab E","173","7711ba92-f34d-4589-8b86-2153e90ae801/pathls3e_l1_u9_10_E_p173.mp3"],[9,11,"Lesson B Listen B & C","174","35763457-81a3-4401-befb-11fcc15085c1/pathls3e_l1_u9_11_B_C_p174.mp3"],[9,12,"Lesson B Pronunciation","174","772febb4-a621-47e8-8519-ca6d3ec17b6f/pathls3e_l1_u9_12_pronuncation_p174.mp3"],[9,13,"Lesson B Listen D","175","6a38c095-dd66-4a4a-9276-6925d90341de/pathls3e_l1_u9_13_D_p175.mp3"],[9,14,"Lesson B Speak D","177","721c27f0-58d9-4dbb-889f-b0df541cecbf/pathls3e_l1_u9_14_D_p177.mp3"],[9,15,"Review B","178","05e9115c-3868-4e7a-89e0-b1ec04c6b5f0/pathls3e_l1_u9_15_B_p178.mp3"],[9,16,"Final Tasks Option 2 A","180","729fe29a-e1a1-4bb2-aa0d-96c2a4aa2375/pathls3e_l1_u9_16_A_p180.mp3"],[10,1,"Lesson A Vocab A","184","6ab8c36b-a896-49fe-b8bf-5f72e7b22efb/pathls3e_l1_u10_01_A_p184.mp3"],[10,2,"Lesson A Vocab B","184","e91dce8f-fe88-4ddb-a7fa-b982c043359a/pathls3e_l1_u10_02_B_p184.mp3"],[10,3,"Lesson A Vocab C","184","16857a83-453b-45c8-96e5-29eb9fa58053/pathls3e_l1_u10_03_C_p184.mp3"],[10,4,"Lesson A Listen C & D","186–187","a85d38c6-3210-431b-91b6-3ac5a3dc05cb/pathls3e_l1_u10_04_C_D_p186_187.mp3"],[10,5,"Lesson A Listen E","187","80eb8bab-db18-49c1-90bf-c7c81c8e8d85/pathls3e_l1_u10_05_E_p187.mp3"],[10,6,"Lesson A Pronunciation","188","e7c79b5a-a2b6-42aa-b653-3d7bf4ce6b72/pathls3e_l1_u10_06_pronunciation_p188.mp3"],[10,7,"Lesson A Speak A","188","bfb3b7cb-301b-4b51-9389-492b9b4a255b/pathls3e_l1_u10_07_A_p188.mp3"],[10,8,"Lesson A Speak B","188","201d3eb6-574b-4c7a-b89d-759aa846b9fd/pathls3e_l1_u10_08_B_p188.mp3"],[10,9,"Lesson B Vocab A","192","af8f0234-e4b7-4cb3-81ae-7e0914e28647/pathls3e_l1_u10_09_A_p192.mp3"],[10,10,"Lesson B Vocab B","193","97447026-cba6-49bf-b77e-91caffcfcaa7/pathls3e_l1_u10_10_B_p193.mp3"],[10,11,"Lesson B Listen B & C","194","38e38cb9-efdb-436f-98db-ac056e5b91fb/pathls3e_l1_u10_11_B_p194.mp3"],[10,12,"Lesson B Speak B","196","0b6f32b6-1220-4702-b107-940a4ff94570/pathls3e_l1_u10_12_B_p196.mp3"],[10,13,"Lesson B Speak C","197","0809aa2c-7760-4cb9-9a9f-8d9ea722eeae/pathls3e_l1_u10_13_C_p197.mp3"],[10,14,"Final Tasks Option 2 A & B","199–200","bb80342c-94da-465f-b9e4-4cf3a7e7acbb/pathls3e_l1_u10_14_A_B_p199_200.mp3"]].map(([u,n,t,p,f])=>{const ps=p.split('–').map(Number);return{c:'ng',k:'a',g:u,u,n,t,p,url:BASE+f,lo:ps[0],hi:ps[1]||ps[0],code:u+'.'+String(n).padStart(2,'0'),les:/^Lesson ([AB])/.test(t)?'Lesson '+t[7]:t.startsWith('Final')?'Final Tasks':'Review'}});
+const NGV=[[1,1,"Video: Working in the Wild","11","c6467866-8d0c-46ac-b2ea-940499bf53fb/pathls3e_l1_u1_video_p11.mp4"],[1,2,"Animation: What Does It Take to Be an Explorer?","14","43b23402-244a-4921-a93d-561e24361f7e/pathls3e_l1_u1_video_p14.mp4"],[2,1,"Slideshow: Remembering the Past","26","f0cd7862-cdb5-4227-a39f-b625bfb7a78c/pathls3e_l1_u2_video_p26.mp4"],[2,2,"Video: A Shared Memory","31","99a3dffa-2617-4d36-947b-f8d8f3ad47ce/pathls3e_l1_u2_video_p31.mp4"],[3,1,"Video: Advertising Just for You","51","b303be86-b964-4168-8491-3f618c7f5d0a/pathls3e_l1_u3_video_p51.mp4"],[3,2,"Slideshow: Graphic Design","54","c5391ac3-b18c-48d4-be06-56029251aab9/pathls3e_l1_u3_video_p54.mp4"],[4,1,"Slideshow: Strange Weather","67","bcaf670d-4ac7-4e5b-9657-cd3d54b6b4be/pathls3e_l1_u4_video_p67.mp4"],[4,2,"Video: Understanding Tornadoes","71","c83620e1-67ef-4c1b-b2b0-2b423716aee2/pathls3e_l1_u4_video_p71.mp4"],[5,1,"Animation: Food Fact or Fiction?","87","80aec321-aada-4862-bed9-b6001133aacf/pathls3e_l1_u5_video_p87.mp4"],[5,2,"Video: How We Taste Food","91","099910bc-e62e-4127-9103-3ce5ae85d6ef/pathls3e_l1_u5_video_p91.mp4"],[6,1,"Slideshow: Housing Solutions","106","e0b6a303-d900-45dc-af8c-a89b3b086f6e/pathls3e_l1_u6_video_p106.mp4"],[6,2,"Video: Steel Container Buildings","111","73a3f732-f45f-466e-b80f-aa67f4ff1310/pathls3e_l1_u6_video_p111.mp4"],[7,1,"Video: Brain Connections","131","c2e1ab97-8d44-496e-869c-3023ee865dc4/pathls3e_l1_u7_video_p131.mp4"],[7,2,"Animation: The Benefits of Bacteria","134","b5b1a54e-01e4-4bcc-8357-a1a251c26e3e/pathls3e_l1_u7_video_p134.mp4"],[8,1,"Slideshow: Temporary Art","146","ecf8c455-393d-4db2-8c8d-65cd7976c60f/pathls3e_l1_u8_video_p146.mp4"],[8,2,"Video: Making Art from Recycled Glass","151","1075a8ee-4054-42dc-856b-8fec4e232fcf/pathls3e_l1_u8_video_p151.mp4"],[9,1,"Slideshow: The Penguins at Simon's Town","166","33011019-8d61-4b9c-88f6-55c61554b8cb/pathls3e_l1_u9_video_p166.mp4"],[9,2,"Video: Falcon Farmers","171","a8f5065e-0656-4302-973d-8bc9f6b3c71b/pathls3e_l1_u9_video_p171.mp4"],[10,1,"Video: A School for Communication","191","f25a856d-f27c-4503-95ed-f2adeed9b82b/pathls3e_l1_u10_video_p191.mp4"],[10,2,"Animation: The Importance of Gestures","194","72478dfc-b437-488d-b9d2-22080c7840bc/pathls3e_l1_u10_video_p194.mp4"]].map(([u,n,t,p,f])=>({c:'ng',k:'v',g:u,u,n,t,p,url:BASE+f,lo:+p,hi:+p,code:u+'.V'+n,les:'Videos'}));
+const NG=[];for(let u=1;u<=10;u++)NG.push(...NGV.filter(r=>r.u===u),...NGA.filter(r=>r.u===u));
+NG.forEach(r=>{r.key='ng:'+r.code;r.sub='p. '+r.p;r.gh='Unit '+r.u;r.gs=UNITS[r.u-1];r.hay=(r.t+' '+r.les+(r.k==='v'?' video':' audio')).toLowerCase()});
+
+/* ---------- TOPIA (Google Drive) ---------- */
+let TP=null,TPB=[],tpState='idle';
+const strip=s=>s.replace(/^\s*\w+\.\s+/,'').trim();
+function buildTopia(j){
+  const books=j.f.map(([subj,book],i)=>{const s=strip(subj),b=strip(book);const m=b.match(/(Emerging|Visionary|Outstanding) Leader (\d)([AB])/);const lv=m?m[1][0]+m[2]+m[3]:'';const name=b.split(' - ').slice(1).join(' - ')||b;return{i,subj:s,sk:subj,bk:book,full:b,lv,name}});
+  const key=b=>b.subj+'|'+b.full;const uniq=[];const map={};
+  for(const b of books){const k=key(b);if(!(k in map)){map[k]=uniq.length;uniq.push({...b,id:uniq.length})}}
+  uniq.sort((a,b)=>(a.sk+a.bk).localeCompare(b.sk+b.bk,'en',{numeric:true}));uniq.forEach((b,i)=>{map[key(b)]=i;b.id=i});
+  const items=j.i.map(([fi,name,id])=>{const b=uniq[map[key(books[fi])]];const base=name.replace(/\.(mp3|mp4|m4a|wav)$/i,'');const isV=/\.mp4$/i.test(name);
+    let n,t;
+    if(isV){const m=base.match(/Video\s+(I+)[_ ]+(.+)$/i);t=m?'Video '+m[1]+': '+m[2].replace(/_/g,' '):base.replace(/_/g,' ');n=m?m[1].length:0}
+    else{const lead=base.match(/^(\d+)(.*)$/);let num=lead?lead[1]:((base.match(/(\d+)(?!.*\d)/)||[])[1]||'0');n=+num;
+      const restx=lead?lead[2].replace(/[_\-]+/g,' ').replace(/\s+/g,' ').trim():'';
+      t=(lead&&restx&&!/track/i.test(restx))?restx.replace(/WGP\d\s*/,'').replace(/Unit(\d+)/i,'Unit $1'):'Track '+String(n).padStart(2,'0')}
+    return{c:'gd',k:isV?'v':'a',g:b.id,b,n,t,id,url:GD(id)+'/view',les:isV?'Videos':'Audio'}});
+  items.sort((x,y)=>x.g-y.g||(x.k===y.k?0:x.k==='v'?-1:1)||x.n-y.n);
+  const vc={};items.forEach(r=>{if(r.k==='v'){vc[r.g]=(vc[r.g]||0)+1;r.code='V'+vc[r.g]}else r.code=String(r.n).padStart(2,'0');r.key='gd:'+r.id;r.sub=(r.b.lv?r.b.lv+' · ':'')+r.b.subj;r.gh=r.b.lv||r.b.subj;r.gs=r.b.name+' · '+r.b.subj;r.hay=(r.t+' '+r.b.full+' '+r.b.subj+' '+r.b.lv+(r.k==='v'?' video':' audio')).toLowerCase()});
+  TPB=uniq;TP=items;
+}
+function loadTopia(){
+  if(tpState!=='idle')return;tpState='loading';
+  fetch('topia.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{buildTopia(j);tpState='ready';if(course==='gd'){setupChips();render()}renderRecent()}).catch(()=>{tpState='fail';if(course==='gd')render()});
+}
+
+/* ---------- state ---------- */
+const q=$('q'),clr=$('clr'),list=$('list'),count=$('count'),chips=$('chips'),kinds=$('kinds');
+let course=store.get('idx-course','ng');
+const st={ng:{g:store.get('pls1-unit',0),q:store.get('pls1-q','')},gd:{g:store.get('tp-g',-1),q:store.get('tp-q','')}};
+let kind=store.get('pls1-kind','all');
+const ITEMS=()=>course==='ng'?NG:(TP||[]);
+
 kinds.innerHTML=[['all','Audio + video'],['a','Audio only'],['v','Video only']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===kind}">${l}</button>`).join('');
+function setupChips(){
+  if(course==='ng')chips.innerHTML=['All',...UNITS.map((_,i)=>'Unit '+(i+1))].map((l,i)=>`<button data-g="${i?i:-1}" aria-pressed="${(st.ng.g||-1)===(i?i:-1)}">${l}</button>`).join('');
+  else chips.innerHTML=[`<button data-g="-1" aria-pressed="${st.gd.g===-1}">All books</button>`,...TPB.map(b=>`<button data-g="${b.id}" aria-pressed="${st.gd.g===b.id}" title="${esc(b.full+' · '+b.subj)}">${esc((b.lv?b.lv+' ':'')+b.subj.replace('Integrated ','').replace(' & Vocabulary',' & Vocab'))}</button>`)].join('');
+}
+const TXT={
+  ng:{sub:'Listening &amp; Speaking 1, Third Edition · 140 audio tracks · 20 videos · no sign-in needed',ph:'Page, unit or activity — e.g. 27, u4 listen, video',hint:'Try <b>p67</b> (page) · <b>u5</b> (unit) · <b>3.08</b> (track) · <b>lesson b vocab</b> · <b>video</b>',foot:"Play or tapping a track's name starts it in the player at the bottom; Watch opens a video in a full-size player. Audio and video stream from National Geographic Learning's file server."},
+  gd:{sub:'Reading, phonics and speaking books · audio and videos from the academy Drive',ph:'Book, level or track — e.g. E2A reading 12, boost, video',hint:'Try <b>E1A</b> (level) · <b>read wider 3</b> (book) · <b>phonics unit 05</b> · <b>12</b> (track) · <b>video</b>',foot:"These tracks play in Google Drive's own player: tap a track, then tap ▶ in the player at the bottom. Files stay in the academy's Google Drive, so changes there show up here."}
+};
+function setCourse(c){
+  course=c;store.set('idx-course',c);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===c));
+  const T=TXT[c];$('sub').innerHTML=T.sub;q.placeholder=T.ph;$('hint').innerHTML=T.hint;$('foot').textContent=T.foot;
+  q.value=st[c].q;
+  if(c==='gd')loadTopia();
+  setupChips();render();
+}
+
+/* ---------- search ---------- */
 const syn={videos:'video',film:'video',movie:'video',vocabulary:'vocab',listening:'listen',speaking:'speak',pron:'pronunciation',final:'final tasks'};
-function parse(s){
+function parseNG(s){
   s=s.toLowerCase();const f={u:null,code:null,page:null,les:null,words:[]};
   s=s.replace(/\blesson\s*([ab])\b/g,(_,l)=>{f.les='Lesson '+l.toUpperCase();return ' '});
   s=s.replace(/\b(?:unit\s*|u)(\d{1,2})\b/g,(_,d)=>{f.u=+d;return ' '});
   s=s.replace(/\b(\d{1,2})\.(\d{1,2})\b/g,(_,a,b)=>{f.code=a+'.'+b.padStart(2,'0');return ' '});
   s=s.replace(/\b(?:page\s*|p\.?\s*)?(\d{1,3})\b/g,(_,d)=>{f.page=+d;return ' '});
-  f.words=s.split(/\s+/).filter(Boolean).map(w=>syn[w]||w);
-  return f;
+  f.words=s.split(/\s+/).filter(Boolean).map(w=>syn[w]||w);return f;
 }
-function match(r,f){
-  if(unit&&r.u!==unit)return false;
-  if(kind!=='all'&&r.k!==kind)return false;
-  if(f.u&&r.u!==f.u)return false;
-  if(f.code&&r.code!==f.code)return false;
-  if(f.les&&r.les!==f.les)return false;
+function matchNG(r,f){
+  if(st.ng.g>0&&r.u!==st.ng.g)return false;
+  if(f.u&&r.u!==f.u)return false;if(f.code&&r.code!==f.code)return false;if(f.les&&r.les!==f.les)return false;
   if(f.page!==null&&(f.page<r.lo||f.page>r.hi))return false;
-  const h=(r.t+' '+r.les+(r.k==='v'?' video':' audio')).toLowerCase();
-  return f.words.every(w=>(w.length>1&&h.includes(w))||(w.length===1&&new RegExp('\\b'+w+'\\b').test(r.t.toLowerCase().replace(/^lesson [ab]/,''))));
+  return f.words.every(w=>(w.length>1&&r.hay.includes(w))||(w.length===1&&new RegExp('\\b'+w+'\\b').test(r.t.toLowerCase().replace(/^lesson [ab]/,''))));
 }
-const row=r=>`<div class="row${r.k==='v'?' vr':''}"><a class="nmz" href="${BASE+esc(r.f)}" target="_blank" rel="noopener" data-c="${r.code}"><span class="num">${r.code}</span><span><span class="ti">${esc(r.t)}</span><span class="pg">p. ${esc(r.p)}</span></span></a><div class="act"><a class="play" href="${BASE+esc(r.f)}" target="_blank" rel="noopener" data-c="${r.code}">${r.k==='v'?'▶ Watch':'▶ Play'}</a><button class="cp" data-c="${r.code}">Copy link</button></div></div>`;
+function parseGD(s){
+  s=s.toLowerCase();const f={n:null,words:[]};
+  s=s.replace(/\b([evo])\s?(\d)\s?([ab])\b/g,(_,a,b,c)=>{f.words.push(a+b+c);return ' '});
+  s=s.replace(/\b(?:track|t)\s*(\d{1,3})\b|(?:^|\s)(\d{1,3})(?=\s|$)/g,(m,a,b)=>{const v=a||b;if(f.n===null){f.n=+v;return ' '}return m});
+  f.words.push(...s.split(/\s+/).filter(Boolean).map(w=>syn[w]||w));return f;
+}
+function matchGD(r,f){
+  if(st.gd.g>=0&&r.g!==st.gd.g)return false;
+  if(f.n!==null&&!(r.k==='a'&&r.n===f.n)&&!(r.hay.includes(String(f.n))))return false;
+  return f.words.every(w=>r.hay.includes(w));
+}
+
+/* ---------- render ---------- */
+const row=r=>`<div class="row${r.k==='v'?' vr':''}"><a class="nmz" href="${esc(r.url)}" target="_blank" rel="noopener" data-key="${esc(r.key)}"><span class="num">${esc(r.code)}</span><span><span class="ti">${esc(r.t)}</span><span class="pg">${esc(r.sub)}</span></span></a><div class="act"><a class="play" href="${esc(r.url)}" target="_blank" rel="noopener" data-key="${esc(r.key)}">${r.k==='v'?'▶ Watch':'▶ Play'}</a><button class="cp" data-key="${esc(r.key)}">Copy link</button></div></div>`;
 function render(){
-  const f=parse(q.value);clr.style.display=q.value?'block':'none';
-  const hits=D.filter(r=>match(r,f));
-  const na=hits.filter(r=>r.k==='a').length,nv=hits.length-na;count.textContent=(hits.length===D.length?'All ':'')+[na?na+' audio track'+(na>1?'s':''):'',nv?nv+' video'+(nv>1?'s':''):''].filter(Boolean).join(' · ');
-  if(!hits.length){list.innerHTML='<div class="empty">Nothing matches. Try a page number like 54, or clear the search.</div>';return}
-  let out='',cu=0,cl='';
+  clr.style.display=q.value?'block':'none';st[course].q=q.value;store.set(course==='ng'?'pls1-q':'tp-q',q.value);
+  if(course==='gd'&&tpState!=='ready'){count.textContent='';list.innerHTML=`<div class="empty">${tpState==='fail'?'The TOPIA list could not load here. Open the index from its GitHub address to use it.':'Loading the TOPIA list…'}</div>`;return}
+  const all=ITEMS();const f=course==='ng'?parseNG(q.value):parseGD(q.value);
+  const hits=all.filter(r=>(kind==='all'||r.k===kind)&&(course==='ng'?matchNG(r,f):matchGD(r,f)));
+  const na=hits.filter(r=>r.k==='a').length,nv=hits.length-na;
+  count.textContent=(hits.length===all.length?'All ':'')+[na?na+' audio track'+(na>1?'s':''):'',nv?nv+' video'+(nv>1?'s':''):''].filter(Boolean).join(' · ');
+  if(!hits.length){list.innerHTML='<div class="empty">Nothing matches. Try fewer words, or clear the search.</div>';return}
+  let out='',cg=null,cl='';
   for(const r of hits){
-    if(r.u!==cu){if(cu)out+='</section>';cu=r.u;cl='';out+=`<section class="unit"><h2>Unit ${r.u} <span>${esc(UNITS[r.u-1])}</span></h2>`}
-    if(r.les!==cl){cl=r.les;out+=`<div class="les">${cl}</div>`}
+    if(r.g!==cg){if(cg!==null)out+='</section>';cg=r.g;cl='';out+=`<section class="unit"><h2>${esc(r.gh)} <span>${esc(r.gs)}</span></h2>`}
+    if(r.les!==cl){cl=r.les;out+=`<div class="les">${esc(cl)}</div>`}
     out+=row(r);
   }
-  list.innerHTML=out+'</section>';if(typeof mark==='function'&&nowC)mark();
-  store.set('pls1-q',q.value);
+  list.innerHTML=out+'</section>';mark();
 }
+const find=k=>k.startsWith('ng:')?NG.find(r=>r.key===k):(TP||[]).find(r=>r.key===k);
 function renderRecent(){
-  const rec=store.get('pls1-recent',[]).map(c=>D.find(r=>r.code===c)).filter(Boolean);
-  document.getElementById('recent').hidden=!rec.length;
-  document.getElementById('rl').innerHTML=rec.map(r=>`<a href="${BASE+esc(r.f)}" target="_blank" rel="noopener" data-c="${r.code}"><b>${r.code}</b>${esc(r.t)}</a>`).join('');
+  const rec=store.get('idx-recent',store.get('pls1-recent',[]).map(c=>'ng:'+c)).map(find).filter(Boolean);
+  $('recent').hidden=!rec.length;
+  $('rl').innerHTML=rec.map(r=>`<a href="${esc(r.url)}" target="_blank" rel="noopener" data-key="${esc(r.key)}"><b>${esc(r.c==='gd'?(r.b.lv||'')+' '+r.code:r.code)}</b>${esc(r.t)}</a>`).join('');
 }
-const INLINE=window.self===window.top;
-const au=document.getElementById('au'),bar=document.getElementById('bar'),pp=document.getElementById('pp'),seek=document.getElementById('seek'),cur=document.getElementById('cur'),dur=document.getElementById('dur'),nm=document.getElementById('nm'),sp=document.getElementById('sp');
+function remember(k){const a=store.get('idx-recent',store.get('pls1-recent',[]).map(c=>'ng:'+c)).filter(x=>x!==k);a.unshift(k);store.set('idx-recent',a.slice(0,8));renderRecent()}
+
+/* ---------- audio player ---------- */
+const au=$('au'),bar=$('bar'),seek=$('seek'),cur=$('cur'),dur=$('dur'),nm=$('nm'),sp=$('sp'),gf=$('gf');
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
-let nowC=null;
-function mark(){document.querySelectorAll('.row').forEach(r=>r.classList.toggle('on',!!nowC&&r.querySelector('[data-c]')?.dataset.c===nowC))}
-function playInline(r){
-  nowC=r.code;bar.hidden=false;document.body.classList.add('playing');
-  nm.innerHTML=`<b>${r.code}</b>${esc(r.t)} · p. ${esc(r.p)}`;
-  au.src=BASE+r.f;au.playbackRate=rates[ri];
-  au.play().catch(()=>{});mark();remember(r.code);
+let nowK=null;
+function mark(){document.querySelectorAll('.row').forEach(r=>r.classList.toggle('on',!!nowK&&r.querySelector('[data-key]')?.dataset.key===nowK))}
+function label(r){return `<b>${esc(r.c==='gd'?(r.b.lv?r.b.lv+' ':'')+r.code:r.code)}</b>${esc(r.t)}${r.c==='ng'?' · p. '+esc(r.p):' · '+esc(r.b.name)}`}
+function playAudio(r){
+  nowK=r.key;bar.hidden=false;document.body.classList.add('playing');nm.innerHTML=label(r);
+  if(r.c==='gd'){au.pause();bar.classList.add('gd');document.body.classList.add('gdp');gf.src=GD(r.id)+'/preview'}
+  else{bar.classList.remove('gd');document.body.classList.remove('gdp');gf.removeAttribute('src');au.src=r.url;au.playbackRate=rates[ri];au.play().catch(()=>{})}
+  mark();remember(r.key);
 }
 const rates=[1,0.75,0.9,1.1,1.25];let ri=0;
 sp.addEventListener('click',()=>{ri=(ri+1)%rates.length;au.playbackRate=rates[ri];sp.textContent=rates[ri]+'×'});
-const pps=[pp,document.getElementById('pp2')];
+const pps=[$('pp'),$('pp2')];
 pps.forEach(b=>b.addEventListener('click',()=>{au.paused?au.play().catch(()=>{}):au.pause()}));
-document.getElementById('bk').addEventListener('click',()=>{au.currentTime=Math.max(0,au.currentTime-5)});
+$('bk').addEventListener('click',()=>{au.currentTime=Math.max(0,au.currentTime-5)});
+$('bx').addEventListener('click',()=>{gf.removeAttribute('src');bar.hidden=true;bar.classList.remove('gd');document.body.classList.remove('playing','gdp');nowK=null;mark()});
 au.addEventListener('play',()=>pps.forEach(b=>{b.textContent='❚❚';b.setAttribute('aria-label','Pause')}));
 au.addEventListener('pause',()=>pps.forEach(b=>{b.textContent='▶';b.setAttribute('aria-label','Play')}));
 au.addEventListener('loadedmetadata',()=>{dur.textContent=fmt(au.duration)});
 au.addEventListener('timeupdate',()=>{cur.textContent=fmt(au.currentTime);if(au.duration)seek.value=au.currentTime/au.duration*100});
 seek.addEventListener('input',()=>{if(au.duration)au.currentTime=seek.value/100*au.duration});
-au.addEventListener('error',()=>{if(!au.src)return;const r=D.find(x=>x.code===nowC);if(r)nm.innerHTML=`<b>${r.code}</b>Couldn't play here. <a href="${BASE+esc(r.f)}" target="_blank" rel="noopener">Open the track</a>`});
-const vm=document.getElementById('vm'),vv=document.getElementById('vv');
+au.addEventListener('error',()=>{if(!au.getAttribute('src')||bar.classList.contains('gd'))return;const r=find(nowK);if(r)nm.innerHTML=`<b>${esc(r.code)}</b>Couldn't play here. <a href="${esc(r.url)}" target="_blank" rel="noopener">Open the track</a>`});
+
+/* ---------- video player ---------- */
+const vm=$('vm'),vv=$('vv'),vf=$('vf');
 function openVideo(r){
-  au.pause();
-  document.getElementById('vc').textContent=r.code;
-  document.getElementById('vt').textContent=r.t+' · p. '+r.p;
-  document.getElementById('vo').href=BASE+r.f;
-  document.getElementById('verr').hidden=true;
-  vm.hidden=false;document.body.style.overflow='hidden';
-  vv.src=BASE+r.f;vv.play().catch(()=>{});
-  nowC=r.code;mark();remember(r.code);
-  document.getElementById('vx').focus();
+  au.pause();if(bar.classList.contains('gd'))gf.removeAttribute('src');
+  $('vc').textContent=r.c==='gd'?(r.b.lv?r.b.lv+' ':'')+r.code:r.code;
+  $('vt').textContent=r.t+(r.c==='ng'?' · p. '+r.p:' · '+r.b.name);
+  $('vo').href=r.url;$('verr').hidden=true;vm.hidden=false;document.body.style.overflow='hidden';
+  if(r.c==='gd'){vv.hidden=true;vf.hidden=false;vf.src=GD(r.id)+'/preview'}
+  else{vf.hidden=true;vf.removeAttribute('src');vv.hidden=false;vv.src=r.url;vv.play().catch(()=>{})}
+  nowK=r.key;mark();remember(r.key);$('vx').focus();
 }
-function closeVideo(){vv.pause();vv.removeAttribute('src');vv.load();vm.hidden=true;document.body.style.overflow=''}
-document.getElementById('vx').addEventListener('click',closeVideo);
+function closeVideo(){vv.pause();vv.removeAttribute('src');vv.load();vf.removeAttribute('src');vm.hidden=true;document.body.style.overflow=''}
+$('vx').addEventListener('click',closeVideo);
 vm.addEventListener('click',e=>{if(e.target===vm)closeVideo()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!vm.hidden)closeVideo()});
-vv.addEventListener('error',()=>{if(vv.getAttribute('src'))document.getElementById('verr').hidden=false});
-function remember(c){const a=store.get('pls1-recent',[]).filter(x=>x!==c);a.unshift(c);store.set('pls1-recent',a.slice(0,8));renderRecent()}
+vv.addEventListener('error',()=>{if(vv.getAttribute('src'))$('verr').hidden=false});
+
+/* ---------- events ---------- */
 q.addEventListener('input',render);
 clr.addEventListener('click',()=>{q.value='';render();q.focus()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.c!==course)setCourse(b.dataset.c)});
 kinds.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;store.set('pls1-kind',kind);kinds.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
-chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;unit=+b.dataset.u;store.set('pls1-unit',unit);chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g;st[course].g=g;store.set(course==='ng'?'pls1-unit':'tp-g',g);chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a[data-c]');if(a){if(INLINE){e.preventDefault();const r=D.find(x=>x.code===a.dataset.c);r.k==='v'?openVideo(r):playInline(r)}else setTimeout(()=>remember(a.dataset.c),0);return}
-  const b=e.target.closest('button.cp');if(!b)return;
-  const r=D.find(x=>x.code===b.dataset.c);
-  navigator.clipboard.writeText(BASE+r.f).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',1400)},()=>{b.textContent='Copy failed'});
+  const a=e.target.closest('a[data-key]');
+  if(a){const r=find(a.dataset.key);if(!r)return;
+    if(INLINE||r.c==='gd'){e.preventDefault();r.k==='v'?openVideo(r):playAudio(r)}else setTimeout(()=>remember(r.key),0);return}
+  const b=e.target.closest('button.cp');if(!b)return;const r=find(b.dataset.key);if(!r)return;
+  navigator.clipboard.writeText(r.url).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',1400)},()=>{b.textContent='Copy failed'});
 });
-render();renderRecent();
+if(st.ng.g===0)st.ng.g=-1;
+setCourse(course);renderRecent();
+if(store.get('idx-recent',[]).some(k=>k.startsWith('gd:')))loadTopia();
 }
 </script>
 </body></html>
